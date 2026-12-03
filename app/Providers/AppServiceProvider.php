@@ -1,8 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use App\Domain\Tenancy\Models\Membership;
+use App\Domain\Tenancy\Models\Organization;
+use App\Domain\Tenancy\Policies\MembershipPolicy;
+use App\Domain\Tenancy\Policies\OrganizationPolicy;
+use App\Models\User;
+use App\Support\TenantContext;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(TenantContext::class);
     }
 
     /**
@@ -19,6 +34,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Model::preventLazyLoading(! $this->app->isProduction());
+
+        Gate::policy(Organization::class, OrganizationPolicy::class);
+        Gate::policy(Membership::class, MembershipPolicy::class);
+
+        Password::defaults(fn (): Password => $this->app->runningUnitTests()
+            ? Password::min(12)
+            : Password::min(12)->uncompromised());
+
+        ResetPassword::createUrlUsing(function (User $user, string $token): string {
+            $query = http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
+
+            return rtrim((string) config('app.frontend_url'), '/').'/reset-password?'.$query;
+        });
+
+        RateLimiter::for('tenant', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(120)->by((string) $key);
+        });
     }
 }
