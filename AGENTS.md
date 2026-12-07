@@ -67,16 +67,16 @@ app/
 database/migrations/  database/factories/  database/seeders/
 routes/api/{public,tenant,admin}.php
 tests/{Unit,Feature,Isolation,Imports}/
-docs/
+.agents/skills/docs/
 ```
 
 ## Documentation index
 
 | Doc | Read it when you are… |
 |---|---|
-| [docs/project-description.md](docs/project-description.md) | starting any task: domain, ERD, business rules, state machines |
-| [docs/best-practices.md](docs/best-practices.md) | writing code: layering, patterns, DB, queues, testing |
-| [docs/security.md](docs/security.md) | touching auth, tenancy, uploads, public API, logging, privacy |
+| [.agents/skills/docs/project-description.md](.agents/skills/docs/project-description.md) | starting any task: domain, ERD, business rules, state machines |
+| [.agents/skills/docs/best-practices.md](.agents/skills/docs/best-practices.md) | writing code: layering, patterns, DB, queues, testing |
+| [.agents/skills/docs/security.md](.agents/skills/docs/security.md) | touching auth, tenancy, uploads, public API, logging, privacy |
 
 If a doc and the code disagree, **stop and flag it**; do not silently pick one.
 
@@ -94,7 +94,7 @@ If a doc and the code disagree, **stop and flag it**; do not silently pick one.
 6. **Never auto-match medicines by name similarity alone.** Fuzzy matches are suggestions that need human
    confirmation. Strength and dosage form must match.
 7. **Zero stock ≠ not listed ≠ unknown.** Keep these three states distinct in data, API, and logic.
-8. **Never store or log a customer's precise location.** See `docs/security.md`.
+8. **Never store or log a customer's precise location.** See `.agents/skills/docs/security.md`.
 9. **Never mark a location "verified" unless an admin actually verified it.** Declared ≠ verified.
 10. **Return API Resources, never raw Eloquent models.** Validate with Form Requests. Authorize with Policies.
 11. **Migrations are immutable once merged.** Add a new migration instead of editing an old one.
@@ -105,7 +105,7 @@ If a doc and the code disagree, **stop and flag it**; do not silently pick one.
 1. Read this file and the relevant docs. Restate the task and list the files you expect to touch.
 2. For non-trivial work, propose a short plan before writing code.
 3. Implement in thin vertical steps: migration → model → policy → request → action → resource → controller → route → tests.
-4. Write or update tests in the same change (see "Testing" in `docs/best-practices.md`).
+4. Write or update tests in the same change (see "Testing" in `.agents/skills/docs/best-practices.md`).
 5. Run `pint`, `phpstan`, and `php artisan test`. Fix failures; do not skip or delete tests.
 6. If you change a response shape, regenerate OpenAPI (`scramble:export`) and note it in the PR, because the
    frontend repo consumes it.
@@ -122,7 +122,7 @@ If a doc and the code disagree, **stop and flag it**; do not silently pick one.
 
 ## Definition of done
 
-- [ ] Behavior matches `docs/project-description.md` business rules.
+- [ ] Behavior matches `.agents/skills/docs/project-description.md` business rules.
 - [ ] Policy + Form Request + Resource in place for every new endpoint.
 - [ ] Tests added: happy path, validation, authorization, and **cross-tenant denial** for tenant endpoints.
 - [ ] `pint`, `phpstan`, and tests pass locally.

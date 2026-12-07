@@ -3,15 +3,25 @@
 declare(strict_types=1);
 
 use App\Domain\Tenancy\Actions\AddOrganizationMember;
+use App\Domain\Tenancy\Actions\CreateBranch;
 use App\Domain\Tenancy\Actions\CreateOrganization;
+use App\Domain\Tenancy\Actions\GrantPlatformAdmin;
+use App\Domain\Tenancy\DTOs\CreateBranchData;
 use App\Domain\Tenancy\DTOs\CreateOrganizationData;
+use App\Domain\Tenancy\Enums\LocationSource;
 use App\Domain\Tenancy\Enums\OrganizationStatus;
 use App\Domain\Tenancy\Enums\TenantRole;
+use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Organization;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
+use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
+use Laravel\Fortify\Fortify;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class)->in('Feature', 'Isolation');
@@ -19,7 +29,7 @@ uses(TestCase::class, RefreshDatabase::class)->in('Feature', 'Isolation');
 /**
  * @return array{0: Organization, 1: User, 2: Membership}
  */
-function tenantWithOwner(?User $owner = null, string $name = 'Reyes Pharmacy'): array
+function tenantWithOwner(?User $owner = null, string $name = 'Reyes Pharmacy', bool $withTwoFactor = true): array
 {
     $owner ??= User::factory()->create();
 
@@ -29,6 +39,10 @@ function tenantWithOwner(?User $owner = null, string $name = 'Reyes Pharmacy'): 
         status: OrganizationStatus::Active,
     ));
 
+    if ($withTwoFactor) {
+        $owner = enableTwoFactorForUser($owner);
+    }
+
     $membership = Membership::query()
         ->withoutGlobalScope('organization')
         ->where('organization_id', $organization->getKey())
@@ -36,6 +50,41 @@ function tenantWithOwner(?User $owner = null, string $name = 'Reyes Pharmacy'): 
         ->firstOrFail();
 
     return [$organization, $owner, $membership];
+}
+
+function enableTwoFactorForUser(User $user): User
+{
+    if ($user->hasEnabledTwoFactorAuthentication()) {
+        return $user;
+    }
+
+    app(EnableTwoFactorAuthentication::class)($user);
+    $user->refresh();
+
+    $encryptedSecret = $user->two_factor_secret;
+
+    if (! is_string($encryptedSecret)) {
+        throw new RuntimeException('Failed to generate a two factor secret.');
+    }
+
+    $code = app(Google2FA::class)->getCurrentOtp(
+        Fortify::currentEncrypter()->decrypt($encryptedSecret),
+    );
+
+    app(ConfirmTwoFactorAuthentication::class)($user, $code);
+
+    Cache::flush();
+
+    return $user->refresh();
+}
+
+function platformAdmin(?User $user = null, bool $withTwoFactor = true): User
+{
+    $user ??= User::factory()->create();
+
+    app(GrantPlatformAdmin::class)->handle($user);
+
+    return $withTwoFactor ? enableTwoFactorForUser($user) : $user->refresh();
 }
 
 /**
@@ -52,6 +101,32 @@ function tenantWithStaff(Organization $organization, ?User $staff = null): array
     );
 
     return [$staff, $membership];
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function branchFor(Organization $organization, User $actor, array $overrides = []): Branch
+{
+    return app(CreateBranch::class)->handle(
+        $organization,
+        new CreateBranchData(
+            name: (string) ($overrides['name'] ?? 'Main Branch'),
+            addressLine1: (string) ($overrides['address_line_1'] ?? '123 Main Street'),
+            cityMunicipality: (string) ($overrides['city_municipality'] ?? 'Cagayan de Oro'),
+            province: (string) ($overrides['province'] ?? 'Misamis Oriental'),
+            latitude: (float) ($overrides['latitude'] ?? 8.4542),
+            longitude: (float) ($overrides['longitude'] ?? 124.6319),
+            locationSource: $overrides['location_source'] ?? LocationSource::PinAdjusted,
+            addressLine2: $overrides['address_line_2'] ?? null,
+            barangay: $overrides['barangay'] ?? null,
+            postalCode: $overrides['postal_code'] ?? '9000',
+            country: (string) ($overrides['country'] ?? 'PH'),
+            phone: $overrides['phone'] ?? '+639171234567',
+            hours: (array) ($overrides['hours'] ?? []),
+        ),
+        $actor,
+    );
 }
 
 /**

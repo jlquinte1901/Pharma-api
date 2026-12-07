@@ -75,6 +75,14 @@ class Organization extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Branch, $this>
+     */
+    public function branches(): HasMany
+    {
+        return $this->hasMany(Branch::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === OrganizationStatus::Active;

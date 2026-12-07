@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Domain\Discovery\Exceptions\GeocodingFailedException;
+use App\Domain\Discovery\Exceptions\GeocodingUnavailableException;
+use App\Domain\Tenancy\Exceptions\BranchLocationMissingException;
+use App\Domain\Tenancy\Exceptions\OrganizationActivationException;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureOrganizationMembership;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\RequireTwoFactor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -33,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'tenant' => EnsureOrganizationMembership::class,
+            'require-2fa' => RequireTwoFactor::class,
+            'platform-admin' => EnsurePlatformAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -87,6 +95,54 @@ return Application::configure(basePath: dirname(__DIR__))
                 'code' => 'not_found',
                 'request_id' => $request->attributes->get('request_id'),
             ], 404);
+        });
+
+        $exceptions->render(function (OrganizationActivationException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'organization_not_activatable',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 409);
+        });
+
+        $exceptions->render(function (BranchLocationMissingException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'branch_location_missing',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 409);
+        });
+
+        $exceptions->render(function (GeocodingUnavailableException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'Geocoding is not configured.',
+                'code' => 'geocoder_unavailable',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 503);
+        });
+
+        $exceptions->render(function (GeocodingFailedException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'The geocoding provider is unavailable.',
+                'code' => 'geocoder_failed',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 502);
         });
 
         $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {

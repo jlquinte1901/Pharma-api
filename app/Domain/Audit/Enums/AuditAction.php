@@ -10,7 +10,21 @@ final class AuditAction
 
     public const string ORGANIZATION_UPDATED = 'organization.updated';
 
+    public const string ORGANIZATION_STATUS_CHANGED = 'organization.status_changed';
+
     public const string MEMBERSHIP_CREATED = 'membership.created';
+
+    public const string BRANCH_CREATED = 'branch.created';
+
+    public const string BRANCH_UPDATED = 'branch.updated';
+
+    public const string BRANCH_STATUS_CHANGED = 'branch.status_changed';
+
+    public const string BRANCH_LOCATION_VERIFIED = 'branch.location_verified';
+
+    public const string BRANCH_ASSIGNMENT_CREATED = 'branch.assignment_created';
+
+    public const string BRANCH_ASSIGNMENT_REMOVED = 'branch.assignment_removed';
 
     public const string REGISTERED = 'auth.registered';
 

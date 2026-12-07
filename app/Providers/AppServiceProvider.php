@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Organization;
+use App\Domain\Tenancy\Policies\BranchPolicy;
 use App\Domain\Tenancy\Policies\MembershipPolicy;
 use App\Domain\Tenancy\Policies\OrganizationPolicy;
 use App\Models\User;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Organization::class, OrganizationPolicy::class);
         Gate::policy(Membership::class, MembershipPolicy::class);
+        Gate::policy(Branch::class, BranchPolicy::class);
 
         Password::defaults(fn (): Password => $this->app->runningUnitTests()
             ? Password::min(12)
@@ -56,6 +59,16 @@ class AppServiceProvider extends ServiceProvider
             $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
 
             return Limit::perMinute(120)->by((string) $key);
+        });
+
+        RateLimiter::for('admin', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(120)->by('admin|'.$key);
+        });
+
+        RateLimiter::for('public-geocode', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('geocode|'.$request->ip());
         });
     }
 }

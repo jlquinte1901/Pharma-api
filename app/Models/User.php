@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Tenancy\Enums\PlatformRole;
 use App\Domain\Tenancy\Enums\UserStatus;
+use App\Domain\Tenancy\Models\Branch;
+use App\Domain\Tenancy\Models\BranchAssignment;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Organization;
 use Database\Factories\UserFactory;
@@ -37,6 +40,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, Organization> $organizations
+ * @property-read Collection<int, BranchAssignment> $branchAssignments
+ * @property-read Collection<int, Branch> $assignedBranches
  */
 #[Fillable(['name', 'email', 'password', 'status'])]
 #[Hidden([
@@ -88,6 +93,23 @@ class User extends Authenticatable implements MustVerifyEmail
             ->first();
     }
 
+    /**
+     * @return HasMany<BranchAssignment, $this>
+     */
+    public function branchAssignments(): HasMany
+    {
+        return $this->hasMany(BranchAssignment::class);
+    }
+
+    /**
+     * @return BelongsToMany<Branch, $this>
+     */
+    public function assignedBranches(): BelongsToMany
+    {
+        return $this->belongsToMany(Branch::class, 'branch_assignments')
+            ->withTimestamps();
+    }
+
     public function isPlatformAdmin(): bool
     {
         $tables = config('permission.table_names');
@@ -96,9 +118,9 @@ class User extends Authenticatable implements MustVerifyEmail
             ->join($tables['roles'], $tables['roles'].'.id', '=', $tables['model_has_roles'].'.role_id')
             ->where($tables['model_has_roles'].'.model_type', self::class)
             ->where($tables['model_has_roles'].'.model_id', $this->getKey())
-            ->where($tables['roles'].'.name', 'platform_admin')
+            ->where($tables['roles'].'.name', PlatformRole::Admin->value)
             ->where($tables['roles'].'.guard_name', 'web')
-            ->whereNull($tables['roles'].'.team_id')
+            ->where($tables['roles'].'.team_id', PlatformRole::TeamId)
             ->exists();
     }
 

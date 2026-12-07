@@ -222,11 +222,15 @@ it('denies access to another organization\'s inventory', function () {
 
     actingAs($userA)
         ->getJson("/api/v1/tenant/organizations/{$orgB->id}/branches/{$branchB->id}/inventory")
-        ->assertForbidden();   // not a member
+        ->assertNotFound();    // orgB is outside userA's tenant; do not leak existence
 
     actingAs($userA)
         ->getJson("/api/v1/tenant/organizations/{$orgA->id}/branches/{$branchB->id}/inventory")
         ->assertNotFound();    // branch is not in orgA (scoped binding)
+
+    actingAs($staffA)
+        ->getJson("/api/v1/tenant/organizations/{$orgA->id}/members")
+        ->assertForbidden();   // in-tenant but lacks permission
 });
 ```
 
