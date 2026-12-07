@@ -26,6 +26,12 @@ final class AuditAction
 
     public const string BRANCH_ASSIGNMENT_REMOVED = 'branch.assignment_removed';
 
+    public const string MEDICINE_CREATED = 'catalog.medicine_created';
+
+    public const string MEDICINE_UPDATED = 'catalog.medicine_updated';
+
+    public const string CATALOG_SUGGESTION_SUBMITTED = 'catalog.suggestion_submitted';
+
     public const string REGISTERED = 'auth.registered';
 
     public const string LOGIN = 'auth.login';

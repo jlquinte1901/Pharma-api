@@ -2,6 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Domain\Catalog\Actions\CreateMedicine;
+use App\Domain\Catalog\DTOs\CreateMedicineData;
+use App\Domain\Catalog\DTOs\MedicineIngredientData;
+use App\Domain\Catalog\Enums\AliasSource;
+use App\Domain\Catalog\Enums\AliasStatus;
+use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Catalog\Models\Medicine;
+use App\Domain\Catalog\Models\MedicineAlias;
+use App\Domain\Catalog\Models\MedicineProduct;
+use App\Domain\Catalog\Support\MedicineNormalizer;
 use App\Domain\Tenancy\Actions\AddOrganizationMember;
 use App\Domain\Tenancy\Actions\CreateBranch;
 use App\Domain\Tenancy\Actions\CreateOrganization;
@@ -50,6 +60,49 @@ function tenantWithOwner(?User $owner = null, string $name = 'Reyes Pharmacy', b
         ->firstOrFail();
 
     return [$organization, $owner, $membership];
+}
+
+/**
+ * @param  array<int, array{name: string, value: float|int|string, unit: string}>  $ingredients
+ */
+function medicineFor(string $genericName, string $dosageForm, array $ingredients, ?bool $prescription = null): Medicine
+{
+    return app(CreateMedicine::class)->handle(new CreateMedicineData(
+        genericName: $genericName,
+        dosageForm: $dosageForm,
+        ingredients: array_map(
+            static fn (array $ingredient): MedicineIngredientData => new MedicineIngredientData(
+                name: (string) $ingredient['name'],
+                value: (float) $ingredient['value'],
+                unit: (string) $ingredient['unit'],
+            ),
+            $ingredients,
+        ),
+        isPrescriptionOnly: $prescription,
+    ));
+}
+
+function productFor(Medicine $medicine, string $brandName, ?int $packSize = null, ?string $packUnit = null): MedicineProduct
+{
+    return MedicineProduct::query()->create([
+        'medicine_id' => $medicine->getKey(),
+        'brand_name' => $brandName,
+        'normalized_brand_name' => app(MedicineNormalizer::class)->normalizeName($brandName),
+        'pack_size' => $packSize,
+        'pack_unit' => $packUnit,
+        'status' => ProductStatus::Active,
+    ]);
+}
+
+function aliasFor(Medicine $medicine, string $alias): MedicineAlias
+{
+    return MedicineAlias::query()->create([
+        'medicine_id' => $medicine->getKey(),
+        'alias' => $alias,
+        'normalized_alias' => app(MedicineNormalizer::class)->normalizeName($alias),
+        'status' => AliasStatus::Approved,
+        'source' => AliasSource::Admin,
+    ]);
 }
 
 function enableTwoFactorForUser(User $user): User
