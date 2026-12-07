@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Tenant\BranchAssignmentController;
 use App\Http\Controllers\Api\V1\Tenant\BranchController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogMedicineController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogSuggestionController;
+use App\Http\Controllers\Api\V1\Tenant\InventoryController;
 use App\Http\Controllers\Api\V1\Tenant\MembershipController;
 use App\Http\Controllers\Api\V1\Tenant\OrganizationController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,34 @@ Route::prefix('tenant')
                     ->name('branches.assignments.store');
                 Route::delete('branches/{branch}/assignments/{assignment}', [BranchAssignmentController::class, 'destroy'])
                     ->name('branches.assignments.destroy');
+
+                Route::prefix('branches/{branch}/inventory')->group(function (): void {
+                    Route::get('/', [InventoryController::class, 'index'])
+                        ->name('inventory.index');
+                    Route::post('/', [InventoryController::class, 'store'])
+                        ->name('inventory.store');
+                    Route::post('bulk-publish', [InventoryController::class, 'bulkPublish'])
+                        ->name('inventory.bulk-publish');
+                    Route::post('bulk-unpublish', [InventoryController::class, 'bulkUnpublish'])
+                        ->name('inventory.bulk-unpublish');
+                    Route::get('{item}', [InventoryController::class, 'show'])
+                        ->name('inventory.show');
+                    Route::patch('{item}', [InventoryController::class, 'update'])
+                        ->name('inventory.update');
+                    Route::delete('{item}', [InventoryController::class, 'destroy'])
+                        ->name('inventory.destroy');
+                    Route::post('{item}/adjustments', [InventoryController::class, 'adjustments'])
+                        ->middleware('idempotent')
+                        ->name('inventory.adjustments');
+                    Route::post('{item}/confirm-stock', [InventoryController::class, 'confirmStock'])
+                        ->name('inventory.confirm-stock');
+                    Route::get('{item}/movements', [InventoryController::class, 'movements'])
+                        ->name('inventory.movements');
+                    Route::get('{item}/match-candidates', [InventoryController::class, 'matchCandidates'])
+                        ->name('inventory.match-candidates');
+                    Route::put('{item}/match', [InventoryController::class, 'match'])
+                        ->name('inventory.match');
+                });
 
                 Route::get('catalog/medicines', [CatalogMedicineController::class, 'index'])
                     ->name('catalog.medicines.index');

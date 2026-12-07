@@ -23,6 +23,8 @@ final class MedicineSearchQuery
         $normalized = $this->normalizer->normalizeText($search);
 
         return Medicine::query()
+            ->select('medicines.*')
+            ->selectRaw('similarity(medicines.normalized_name, ?) as search_score', [$normalized])
             ->where('status', MedicineStatus::Active->value)
             ->where(function (Builder $query) use ($normalized): void {
                 $like = '%'.$normalized.'%';
@@ -52,7 +54,7 @@ final class MedicineSearchQuery
                 'products' => fn ($query) => $query->where('status', ProductStatus::Active->value)->orderBy('brand_name'),
                 'aliases' => fn ($query) => $query->where('status', AliasStatus::Approved->value)->orderBy('alias'),
             ])
-            ->orderByRaw('similarity(normalized_name, ?) DESC', [$normalized])
+            ->orderByDesc('search_score')
             ->orderBy('generic_name');
     }
 }

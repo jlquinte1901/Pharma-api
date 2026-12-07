@@ -12,6 +12,10 @@ use App\Domain\Catalog\Models\Medicine;
 use App\Domain\Catalog\Models\MedicineAlias;
 use App\Domain\Catalog\Models\MedicineProduct;
 use App\Domain\Catalog\Support\MedicineNormalizer;
+use App\Domain\Inventory\Actions\CreateInventoryItem;
+use App\Domain\Inventory\DTOs\CreateInventoryItemData;
+use App\Domain\Inventory\Enums\AvailabilityMode;
+use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Tenancy\Actions\AddOrganizationMember;
 use App\Domain\Tenancy\Actions\CreateBranch;
 use App\Domain\Tenancy\Actions\CreateOrganization;
@@ -177,6 +181,34 @@ function branchFor(Organization $organization, User $actor, array $overrides = [
             country: (string) ($overrides['country'] ?? 'PH'),
             phone: $overrides['phone'] ?? '+639171234567',
             hours: (array) ($overrides['hours'] ?? []),
+        ),
+        $actor,
+    );
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function inventoryItemFor(Branch $branch, User $actor, array $overrides = []): InventoryItem
+{
+    $organization = Organization::query()->findOrFail($branch->organization_id);
+
+    return app(CreateInventoryItem::class)->handle(
+        $organization,
+        $branch,
+        new CreateInventoryItemData(
+            localName: (string) ($overrides['local_name'] ?? 'Test Item'),
+            unit: (string) ($overrides['unit'] ?? 'tablet'),
+            quantity: (int) ($overrides['quantity'] ?? 10),
+            sku: $overrides['sku'] ?? null,
+            price: isset($overrides['price']) ? (string) $overrides['price'] : null,
+            lowStockThreshold: array_key_exists('low_stock_threshold', $overrides)
+                ? $overrides['low_stock_threshold']
+                : 5,
+            availabilityMode: $overrides['availability_mode'] ?? AvailabilityMode::Quantity,
+            manualStatus: $overrides['manual_status'] ?? null,
+            medicineId: $overrides['medicine_id'] ?? null,
+            productId: $overrides['product_id'] ?? null,
         ),
         $actor,
     );
