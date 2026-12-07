@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\Tenant\BranchAssignmentController;
 use App\Http\Controllers\Api\V1\Tenant\BranchController;
+use App\Http\Controllers\Api\V1\Tenant\CatalogMedicineController;
+use App\Http\Controllers\Api\V1\Tenant\CatalogSuggestionController;
 use App\Http\Controllers\Api\V1\Tenant\MembershipController;
 use App\Http\Controllers\Api\V1\Tenant\OrganizationController;
 use Illuminate\Support\Facades\Route;
@@ -45,5 +47,14 @@ Route::prefix('tenant')
                     ->name('branches.assignments.store');
                 Route::delete('branches/{branch}/assignments/{assignment}', [BranchAssignmentController::class, 'destroy'])
                     ->name('branches.assignments.destroy');
+
+                Route::get('catalog/medicines', [CatalogMedicineController::class, 'index'])
+                    ->name('catalog.medicines.index');
+                Route::get('catalog/products', [CatalogMedicineController::class, 'products'])
+                    ->name('catalog.products.index');
+                Route::get('catalog/suggestions', [CatalogSuggestionController::class, 'index'])
+                    ->name('catalog.suggestions.index');
+                Route::post('catalog/suggestions', [CatalogSuggestionController::class, 'store'])
+                    ->name('catalog.suggestions.store');
             });
     });

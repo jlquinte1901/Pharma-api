@@ -41,4 +41,18 @@ final class OrganizationPolicy
 
         return $user->membershipFor($organization)?->role === TenantRole::Owner;
     }
+
+    public function suggestCatalog(User $user, Organization $organization): bool
+    {
+        if ($user->isPlatformAdmin()) {
+            return true;
+        }
+
+        return $user->membershipFor($organization)?->role === TenantRole::Owner;
+    }
+
+    public function viewCatalogSuggestions(User $user, Organization $organization): bool
+    {
+        return $this->suggestCatalog($user, $organization);
+    }
 }
