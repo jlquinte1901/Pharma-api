@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 use App\Domain\Discovery\Exceptions\GeocodingFailedException;
 use App\Domain\Discovery\Exceptions\GeocodingUnavailableException;
+use App\Domain\Inventory\Exceptions\InsufficientStockException;
+use App\Domain\Inventory\Exceptions\InventoryNotMatchedException;
 use App\Domain\Tenancy\Exceptions\BranchLocationMissingException;
 use App\Domain\Tenancy\Exceptions\OrganizationActivationException;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureOrganizationMembership;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\HandleIdempotency;
 use App\Http\Middleware\RequireTwoFactor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -41,6 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => EnsureOrganizationMembership::class,
             'require-2fa' => RequireTwoFactor::class,
             'platform-admin' => EnsurePlatformAdmin::class,
+            'idempotent' => HandleIdempotency::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -143,6 +147,30 @@ return Application::configure(basePath: dirname(__DIR__))
                 'code' => 'geocoder_failed',
                 'request_id' => $request->attributes->get('request_id'),
             ], 502);
+        });
+
+        $exceptions->render(function (InsufficientStockException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'insufficient_stock',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 422);
+        });
+
+        $exceptions->render(function (InventoryNotMatchedException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'code' => 'inventory_not_matched',
+                'request_id' => $request->attributes->get('request_id'),
+            ], 422);
         });
 
         $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {

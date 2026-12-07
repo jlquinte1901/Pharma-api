@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Tenancy\Enums\BranchStatus;
 use App\Domain\Tenancy\Enums\LocationSource;
 use App\Domain\Tenancy\Enums\LocationVerificationStatus;
@@ -43,6 +44,8 @@ use Illuminate\Support\Carbon;
  * @property-read Organization $organization
  * @property-read Collection<int, BranchHour> $hours
  * @property-read Collection<int, BranchAssignment> $assignments
+ * @property-read Collection<int, InventoryItem> $inventoryItems
+ * @property-read Collection<int, InventoryItem> $items
  */
 #[Fillable([
     'organization_id',
@@ -107,6 +110,24 @@ class Branch extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(BranchAssignment::class);
+    }
+
+    /**
+     * @return HasMany<InventoryItem, $this>
+     */
+    public function inventoryItems(): HasMany
+    {
+        return $this->hasMany(InventoryItem::class);
+    }
+
+    /**
+     * Alias used by Laravel's scoped route bindings for {item}.
+     *
+     * @return HasMany<InventoryItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->inventoryItems();
     }
 
     public function isLocationVerified(): bool

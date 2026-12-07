@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Inventory\Models\InventoryItem;
+use App\Domain\Inventory\Policies\InventoryItemPolicy;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Organization;
@@ -41,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Organization::class, OrganizationPolicy::class);
         Gate::policy(Membership::class, MembershipPolicy::class);
         Gate::policy(Branch::class, BranchPolicy::class);
+        Gate::policy(InventoryItem::class, InventoryItemPolicy::class);
 
         Password::defaults(fn (): Password => $this->app->runningUnitTests()
             ? Password::min(12)

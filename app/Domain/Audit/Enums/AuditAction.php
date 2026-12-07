@@ -32,6 +32,22 @@ final class AuditAction
 
     public const string CATALOG_SUGGESTION_SUBMITTED = 'catalog.suggestion_submitted';
 
+    public const string INVENTORY_CREATED = 'inventory.created';
+
+    public const string INVENTORY_UPDATED = 'inventory.updated';
+
+    public const string INVENTORY_ADJUSTED = 'inventory.adjusted';
+
+    public const string INVENTORY_CONFIRMED = 'inventory.confirmed';
+
+    public const string INVENTORY_MATCHED = 'inventory.matched';
+
+    public const string INVENTORY_PUBLISHED = 'inventory.published';
+
+    public const string INVENTORY_UNPUBLISHED = 'inventory.unpublished';
+
+    public const string INVENTORY_ARCHIVED = 'inventory.archived';
+
     public const string REGISTERED = 'auth.registered';
 
     public const string LOGIN = 'auth.login';
