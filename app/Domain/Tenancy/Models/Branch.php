@@ -46,6 +46,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, BranchAssignment> $assignments
  * @property-read Collection<int, InventoryItem> $inventoryItems
  * @property-read Collection<int, InventoryItem> $items
+ * @property-read float|null $distance_km
  */
 #[Fillable([
     'organization_id',

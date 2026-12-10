@@ -48,6 +48,8 @@ final class AuditAction
 
     public const string INVENTORY_ARCHIVED = 'inventory.archived';
 
+    public const string PUBLIC_AVAILABILITY_REPORTED = 'public.availability_reported';
+
     public const string REGISTERED = 'auth.registered';
 
     public const string LOGIN = 'auth.login';

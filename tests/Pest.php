@@ -13,9 +13,11 @@ use App\Domain\Catalog\Models\MedicineAlias;
 use App\Domain\Catalog\Models\MedicineProduct;
 use App\Domain\Catalog\Support\MedicineNormalizer;
 use App\Domain\Inventory\Actions\CreateInventoryItem;
+use App\Domain\Inventory\Actions\SetInventoryPublication;
 use App\Domain\Inventory\DTOs\CreateInventoryItemData;
 use App\Domain\Inventory\Enums\AvailabilityMode;
 use App\Domain\Inventory\Models\InventoryItem;
+use App\Domain\Inventory\Models\PublicListing;
 use App\Domain\Tenancy\Actions\AddOrganizationMember;
 use App\Domain\Tenancy\Actions\CreateBranch;
 use App\Domain\Tenancy\Actions\CreateOrganization;
@@ -31,6 +33,7 @@ use App\Domain\Tenancy\Models\Organization;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
@@ -212,6 +215,36 @@ function inventoryItemFor(Branch $branch, User $actor, array $overrides = []): I
         ),
         $actor,
     );
+}
+
+function publishedListingFor(
+    Branch $branch,
+    User $actor,
+    Medicine $medicine,
+    int $quantity = 100,
+    int $lowStockThreshold = 10,
+    ?Carbon $lastConfirmedAt = null,
+): PublicListing {
+    $item = inventoryItemFor($branch, $actor, [
+        'quantity' => $quantity,
+        'low_stock_threshold' => $lowStockThreshold,
+        'medicine_id' => $medicine->getKey(),
+    ]);
+
+    app(SetInventoryPublication::class)->handle($branch, [$item->getKey()], true, $actor);
+
+    $listing = PublicListing::query()
+        ->where('inventory_item_id', $item->getKey())
+        ->firstOrFail();
+
+    if ($lastConfirmedAt !== null) {
+        InventoryItem::query()->whereKey($item->getKey())->update([
+            'last_stock_confirmed_at' => $lastConfirmedAt,
+        ]);
+        $listing->update(['last_stock_confirmed_at' => $lastConfirmedAt]);
+    }
+
+    return $listing->refresh();
 }
 
 /**
