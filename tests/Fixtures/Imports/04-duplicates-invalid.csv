@@ -1,0 +1,7 @@
+Medicine Name,Strength,Form,Qty,Unit,Price,SKU
+Paracetamol,500 mg,tablet,50,tablet,3.50,DUP-001
+Paracetamol,500 mg,tablet,50,tablet,3.50,DUP-001
+Ibuprofen,200 mg,tablet,-5,tablet,4.25,NEG-001
+,500 mg,tablet,10,tablet,1.00,NO-NAME
+Cetirizine,10 mg,tablet,20,tablet,not-a-price,BAD-PRICE
+Losartan,50 mg,tablet,20,tablet,7.20,

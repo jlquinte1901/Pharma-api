@@ -58,6 +58,18 @@ final class AuditAction
 
     public const string INVENTORY_ARCHIVED = 'inventory.archived';
 
+    public const string IMPORT_UPLOADED = 'import.uploaded';
+
+    public const string IMPORT_PREVIEWED = 'import.previewed';
+
+    public const string IMPORT_ROW_MATCHED = 'import.row_matched';
+
+    public const string IMPORT_COMPLETED = 'import.completed';
+
+    public const string IMPORT_CANCELLED = 'import.cancelled';
+
+    public const string IMPORT_FAILED = 'import.failed';
+
     public const string PUBLIC_AVAILABILITY_REPORTED = 'public.availability_reported';
 
     public const string STALE_STOCK_REMINDER = 'inventory.stale_stock_reminder';

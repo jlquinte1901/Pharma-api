@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Imports\Models\ImportTemplate;
+use App\Domain\Imports\Models\InventoryImport;
 use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Tenancy\Enums\BranchStatus;
 use App\Domain\Tenancy\Enums\LocationSource;
@@ -111,6 +113,42 @@ class Branch extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(BranchAssignment::class);
+    }
+
+    /**
+     * @return HasMany<InventoryImport, $this>
+     */
+    public function imports(): HasMany
+    {
+        return $this->hasMany(InventoryImport::class);
+    }
+
+    /**
+     * Alias used by Laravel's scoped route bindings for {import}.
+     *
+     * @return HasMany<InventoryImport, $this>
+     */
+    public function import(): HasMany
+    {
+        return $this->imports();
+    }
+
+    /**
+     * @return HasMany<ImportTemplate, $this>
+     */
+    public function importTemplates(): HasMany
+    {
+        return $this->hasMany(ImportTemplate::class, 'branch_id');
+    }
+
+    /**
+     * Alias used by Laravel's scoped route bindings for {template}.
+     *
+     * @return HasMany<ImportTemplate, $this>
+     */
+    public function templates(): HasMany
+    {
+        return $this->importTemplates();
     }
 
     /**

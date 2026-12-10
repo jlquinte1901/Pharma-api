@@ -33,6 +33,7 @@ use App\Domain\Tenancy\Models\Organization;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
@@ -245,6 +246,19 @@ function publishedListingFor(
     }
 
     return $listing->refresh();
+}
+
+function inventoryImportFixture(string $filename): UploadedFile
+{
+    $path = __DIR__.'/Fixtures/Imports/'.$filename;
+
+    return new UploadedFile(
+        $path,
+        $filename,
+        null,
+        null,
+        true,
+    );
 }
 
 /**

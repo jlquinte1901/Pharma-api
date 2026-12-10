@@ -201,6 +201,7 @@ Constraints:
 | BR-22 | Only owners manage staff, roles, branch assignments, invitations, reports, and audit logs. Staff receive `403`. |
 | BR-23 | Reports and audit logs are always scoped to the active organization; they never include another tenant's rows. |
 | BR-24 | Search analytics store the query term, resolved medicine, result count, and a rounded coarse grid cell only. Precise customer coordinates are never stored. |
+| BR-25 | Import previews are side-effect free: they never create or change inventory. Inventory changes happen only on explicit approval, and snapshot absence marking is skipped when any row was rejected. |
 
 ## 8. Availability and freshness model
 
@@ -253,10 +254,10 @@ Each result carries `rank_tier`, `availability`, `freshness`, `distance_km`, `la
 
 ### 10.1 ETL stages
 
-1. **Extract:** upload (xlsx/xls/csv, size and row limits, private storage), compute file hash, parse headers/sample rows.
-2. **Transform:** apply column mapping; normalize text/units; validate quantity and price; detect duplicates and ambiguity; match to catalog.
-3. **Preview:** classify each row as create / update / skip / reject; show matches needing review.
-4. **Load:** after explicit approval, apply approved rows in chunks (transactional per chunk), write stock movements and audit entries, record results.
+1. **Extract:** upload CSV, XLSX, or ODS (legacy `.xls` must be converted to `.xlsx`), enforce size and row limits, store privately, compute a SHA-256 file hash, and read the first sheet.
+2. **Transform:** detect the header row (first 25 rows), map common header aliases (for example *Item Description*, *Stock Qty*, *SRP (PHP)*, *Available*, *Barcode*), allow a manual mapping override, normalize units/prices, validate quantity and availability, detect duplicate rows, and match to the catalog.
+3. **Preview:** classify each row as create / update / skip / reject, retain the raw and normalized data, and surface unresolved matches for review. Confirming a match remembers it as a saved match for that organization.
+4. **Load:** after explicit approval, apply rows in chunks inside transactions, write stock movements and audit entries, then record results. Import jobs are queued so large files do not block web requests.
 
 ### 10.2 State machine
 
@@ -266,18 +267,23 @@ uploaded → parsing → parsed → mapped → previewing → previewed → appr
                                    └─────────┴────────────┴──────────┴──► cancelled / expired
 ```
 
-- Transitions are enforced in one place (`ImportStateMachine`); invalid transitions return `409`.
+- Transitions are enforced in one place (`ImportStateMachine`); invalid transitions return `422` validation errors.
 - Jobs are idempotent and chunked; a retry must never double-apply a row.
+- Applying the same file hash to the same branch and mode is blocked unless `force=true` is explicitly sent.
+- In snapshot mode, items absent from the file get `not_in_latest_snapshot_at`. Absence marking is skipped when
+  any row was rejected, so an unreadable row cannot make an existing item look absent. Imports never delete items.
 - Uploaded files are retained privately only as long as the retention policy requires.
 
 ### 10.3 Matching strategy (ordered)
 
 1. Normalize (case, punctuation, `tab`→`tablet`, `cap`→`capsule`, unit parsing `mg`/`mcg`/`g`/`ml`).
-2. Saved match for this organization (previously confirmed).
-3. Exact match on generic + strength + dosage form.
+2. Barcode match to an active product.
+3. Saved match for this organization (previously confirmed during import review).
 4. Approved alias match.
-5. Fuzzy (`pg_trgm`) → **suggestions only**, status `suggested`, requires confirmation.
-6. Otherwise `unmatched`. The row is still imported as an unpublished local item.
+5. Brand/product match, then exact generic + strength + dosage form.
+6. Multiple exact candidates → `suggested`, requires human confirmation. Fuzzy name similarity alone is never
+   accepted automatically.
+7. Otherwise `unmatched`. The row is still imported as an unpublished local item.
 
 ## 11. API surface
 
@@ -288,6 +294,11 @@ Three route groups, each with its own middleware, rate limits, and Resources:
 | Public | `/api/v1/public` | none | Search, nearby branches, branch detail, geocoding proxy, availability reports, config |
 | Tenant | `/api/v1/tenant/organizations/{organization}/…` | Sanctum + membership | Branches, inventory, imports, staff, reports, audit |
 | Admin | `/api/v1/admin` | Sanctum + platform admin + 2FA | Registry, catalog, data quality, reports, settings |
+
+Import endpoints live under
+`/tenant/organizations/{organization}/branches/{branch}/imports`: list, upload, show, rows, row match
+confirmation, mapping override, approve, and cancel. Reusable column layouts are stored under
+`…/import-templates`.
 
 The detailed request/response contract lives in the frontend repo (`docs/api-contract.md`); the generated
 OpenAPI spec from this repo is authoritative if they ever differ.
