@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\V1\Tenant\BranchAssignmentController;
 use App\Http\Controllers\Api\V1\Tenant\BranchController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogMedicineController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogSuggestionController;
+use App\Http\Controllers\Api\V1\Tenant\ImportTemplateController;
 use App\Http\Controllers\Api\V1\Tenant\InventoryController;
+use App\Http\Controllers\Api\V1\Tenant\InventoryImportController;
 use App\Http\Controllers\Api\V1\Tenant\InvitationController;
 use App\Http\Controllers\Api\V1\Tenant\MembershipController;
 use App\Http\Controllers\Api\V1\Tenant\OrganizationController;
@@ -88,6 +90,23 @@ Route::prefix('tenant')
                         ->name('inventory.match-candidates');
                     Route::put('{item}/match', [InventoryController::class, 'match'])
                         ->name('inventory.match');
+                });
+
+                Route::prefix('branches/{branch}/imports')->name('imports.')->group(function (): void {
+                    Route::get('/', [InventoryImportController::class, 'index'])->name('index');
+                    Route::post('/', [InventoryImportController::class, 'store'])->name('store');
+                    Route::get('{import}', [InventoryImportController::class, 'show'])->name('show');
+                    Route::get('{import}/rows', [InventoryImportController::class, 'rows'])->name('rows');
+                    Route::patch('{import}/rows/{row}/match', [InventoryImportController::class, 'matchRow'])->name('rows.match');
+                    Route::patch('{import}/mapping', [InventoryImportController::class, 'mapping'])->name('mapping');
+                    Route::post('{import}/approve', [InventoryImportController::class, 'approve'])->name('approve');
+                    Route::post('{import}/cancel', [InventoryImportController::class, 'cancel'])->name('cancel');
+                });
+
+                Route::prefix('branches/{branch}/import-templates')->name('import-templates.')->group(function (): void {
+                    Route::get('/', [ImportTemplateController::class, 'index'])->name('index');
+                    Route::post('/', [ImportTemplateController::class, 'store'])->name('store');
+                    Route::delete('{template}', [ImportTemplateController::class, 'destroy'])->name('destroy');
                 });
 
                 Route::get('catalog/medicines', [CatalogMedicineController::class, 'index'])

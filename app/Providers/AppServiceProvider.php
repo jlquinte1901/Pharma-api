@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Imports\Models\InventoryImport;
+use App\Domain\Imports\Policies\InventoryImportPolicy;
 use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Inventory\Policies\InventoryItemPolicy;
 use App\Domain\Tenancy\Models\Branch;
@@ -44,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Membership::class, MembershipPolicy::class);
         Gate::policy(Branch::class, BranchPolicy::class);
         Gate::policy(InventoryItem::class, InventoryItemPolicy::class);
+        Gate::policy(InventoryImport::class, InventoryImportPolicy::class);
 
         Password::defaults(fn (): Password => $this->app->runningUnitTests()
             ? Password::min(12)

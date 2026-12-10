@@ -1,0 +1,9 @@
+Medicine Name,Strength,Dosage Form,Quantity,Unit,Price,SKU,Low Stock Threshold
+Paracetamol,500 mg,tablet,120,tablet,3.50,PAR-500-TAB,20
+Ibuprofen,200 mg,tablet,8,tablet,4.25,IBU-200-TAB,15
+Amoxicillin,500 mg,capsule,0,capsule,8.00,AMOX-500-CAP,10
+Cetirizine,10 mg,tablet,45,tablet,2.75,CET-10-TAB,10
+Mefenamic Acid,500 mg,tablet,30,tablet,6.50,MEF-500-TAB,10
+Losartan,50 mg,tablet,60,tablet,7.20,LOS-50-TAB,15
+Salbutamol,2 mg,tablet,6,tablet,5.10,SAL-2-TAB,10
+Omeprazole,20 mg,capsule,24,capsule,9.90,OME-20-CAP,8
