@@ -9,10 +9,12 @@ use App\Models\User;
 use App\Support\Tenancy\BelongsToOrganization;
 use Database\Factories\MembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Organization $organization
  * @property-read User $user
+ * @property-read Collection<int, BranchAssignment> $branchAssignments
  */
 #[Fillable(['organization_id', 'user_id', 'role'])]
 class Membership extends Model
@@ -57,6 +60,14 @@ class Membership extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<BranchAssignment, $this>
+     */
+    public function branchAssignments(): HasMany
+    {
+        return $this->hasMany(BranchAssignment::class, 'user_id', 'user_id');
     }
 
     protected static function newFactory(): MembershipFactory

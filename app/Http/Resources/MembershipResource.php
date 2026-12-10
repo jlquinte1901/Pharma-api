@@ -24,7 +24,13 @@ final class MembershipResource extends JsonResource
             'organization' => new OrganizationSummaryResource($this->organization),
             'user' => new UserSummaryResource($this->user),
             'role' => $this->role->value,
-            'branch_ids' => $this->role === TenantRole::Owner ? null : [],
+            'branch_ids' => $this->role === TenantRole::Owner
+                ? null
+                : $this->branchAssignments
+                    ->where('organization_id', $this->organization_id)
+                    ->pluck('branch_id')
+                    ->values()
+                    ->all(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

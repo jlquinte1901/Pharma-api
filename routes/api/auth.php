@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Auth\AcceptInvitationController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -33,6 +34,10 @@ Route::prefix('auth')->group(function (): void {
     Route::post('reset-password', [ResetPasswordController::class, 'store'])
         ->middleware('throttle:password-reset')
         ->name('auth.password.update');
+
+    Route::post('accept-invitation', [AcceptInvitationController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('auth.accept-invitation');
 
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])

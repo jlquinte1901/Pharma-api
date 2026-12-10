@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $users
+ * @property-read Collection<int, Invitation> $invitations
  */
 #[Fillable([
     'name',
@@ -81,6 +82,14 @@ class Organization extends Model
     public function branches(): HasMany
     {
         return $this->hasMany(Branch::class);
+    }
+
+    /**
+     * @return HasMany<Invitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
     }
 
     public function isActive(): bool

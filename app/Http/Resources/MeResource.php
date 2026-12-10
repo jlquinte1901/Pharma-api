@@ -35,7 +35,13 @@ final class MeResource extends UserResource
                     'organization' => new OrganizationSummaryResource($membership->organization),
                     'role' => $membership->role->value,
                     'permissions' => $this->permissionsByMembership[$membership->getKey()] ?? [],
-                    'branch_ids' => $membership->role === TenantRole::Owner ? null : [],
+                    'branch_ids' => $membership->role === TenantRole::Owner
+                        ? null
+                        : $membership->branchAssignments
+                            ->where('organization_id', $membership->organization_id)
+                            ->pluck('branch_id')
+                            ->values()
+                            ->all(),
                 ])
                 ->values()
                 ->all(),

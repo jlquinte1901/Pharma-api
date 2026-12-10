@@ -22,7 +22,7 @@ final class MeController
         // not be allowed to hide organizations when a context happens to be set.
         $memberships = $user->memberships()
             ->withoutGlobalScope('organization')
-            ->with('organization')
+            ->with(['organization', 'branchAssignments'])
             ->orderBy('created_at')
             ->get();
 

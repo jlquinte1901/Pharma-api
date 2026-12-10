@@ -10,8 +10,24 @@ use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use LogicException;
 
+/**
+ * @property string $id
+ * @property string|null $actor_id
+ * @property string|null $organization_id
+ * @property string $action
+ * @property string|null $subject_type
+ * @property string|null $subject_id
+ * @property array<string, mixed>|null $before
+ * @property array<string, mixed>|null $after
+ * @property string|null $ip_address
+ * @property string|null $user_agent
+ * @property Carbon|null $created_at
+ * @property-read User|null $actor
+ */
 #[Fillable([
     'actor_id',
     'organization_id',
@@ -40,6 +56,14 @@ class AuditLog extends Model
             'after' => 'array',
             'created_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
     }
 
     /**

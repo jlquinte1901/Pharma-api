@@ -8,6 +8,7 @@ use App\Domain\Catalog\Support\MedicineNormalizer;
 use App\Domain\Discovery\Actions\SearchPublicListings;
 use App\Domain\Discovery\DTOs\PublicSearchResultData;
 use App\Domain\Discovery\DTOs\SearchPublicListingsData;
+use App\Domain\Discovery\Models\SearchEvent;
 use App\Http\Requests\PublicApi\PublicSearchRequest;
 use App\Http\Resources\PublicSearchResultResource;
 use App\Support\Geo\MapboxGeocoder;
@@ -70,6 +71,17 @@ final class PublicSearchController
                 perPage: $perPage,
             )),
         );
+
+        // Analytics are best-effort: a failure must never break public search.
+        rescue(function () use ($validated, $payload, $latitude, $longitude): void {
+            SearchEvent::query()->create([
+                'query_term' => mb_substr((string) $validated['q'], 0, 200),
+                'medicine_id' => $payload['medicine_id'] ?? null,
+                'coarse_grid' => round($latitude, 2).','.round($longitude, 2),
+                'result_count' => (int) $payload['total'],
+                'created_at' => now(),
+            ]);
+        }, report: false);
 
         $items = collect($payload['results'])
             ->forPage($page, $perPage)

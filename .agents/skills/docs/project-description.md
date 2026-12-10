@@ -41,6 +41,10 @@ location; (6) honest freshness indicators; (7) audit trails and strong authoriza
 Rules:
 - A user may belong to multiple organizations (`pharmacy_memberships`), with a role per organization.
 - Staff **must** be assigned to at least one branch (`branch_assignments`); owners implicitly access all branches.
+- Owners invite staff by email. Invitation tokens are stored hashed, are single-use, and expire after
+  **72 hours** (configurable). Accepting an invitation creates the membership and branch assignments atomically.
+- An organization must always keep at least one owner. The last owner cannot be demoted or removed.
+- Staff responses expose only their assigned `branch_ids`; owners return `branch_ids: null` (all branches).
 - Platform admin is a global role, separate from tenant roles, and requires 2FA.
 - Registration collects *declared* business info; no document upload is required. Never represent declared
   data as verified.
@@ -177,7 +181,7 @@ Constraints:
 | BR-02 | A branch must belong to the organization it references (composite FK + scoped route binding). |
 | BR-03 | Quantity can never be negative. |
 | BR-04 | Every quantity change creates a `stock_movements` row in the same transaction, under a row lock. |
-| BR-05 | Movements, audit logs are append-only: never updated or deleted. |
+| BR-05 | Movements and audit logs are append-only at the application layer: never updated, and never deleted by users. Only the scheduled retention job may prune audit logs older than the configured window. |
 | BR-06 | `last_stock_confirmed_at` updates **only** on: stock adjustment, explicit "confirm stock", or an import row that carries a quantity. Price/name/metadata edits do not touch it. |
 | BR-07 | Imports never delete records. |
 | BR-08 | In **snapshot** mode, items absent from the file get `not_in_latest_snapshot_at` set; in **partial** mode, absent items are untouched. |
@@ -193,6 +197,10 @@ Constraints:
 | BR-18 | Staff only access branches they are assigned to. |
 | BR-19 | Platform admins manage the catalog and platform data; they do not adjust tenant stock. |
 | BR-20 | Every inventory-changing or security-relevant action writes an audit log entry. |
+| BR-21 | Invitations are single-use, stored as a hash, and expire after 72 hours by default. Expired or revoked tokens are rejected. |
+| BR-22 | Only owners manage staff, roles, branch assignments, invitations, reports, and audit logs. Staff receive `403`. |
+| BR-23 | Reports and audit logs are always scoped to the active organization; they never include another tenant's rows. |
+| BR-24 | Search analytics store the query term, resolved medicine, result count, and a rounded coarse grid cell only. Precise customer coordinates are never stored. |
 
 ## 8. Availability and freshness model
 
@@ -217,6 +225,14 @@ Two independent axes, never merged into one label.
 
 Do not store derived freshness; store the timestamp and compute, so thresholds can change without backfills.
 A fresh quantity is still reported information, not a shelf guarantee. The API always returns the timestamp.
+
+**Housekeeping.** Scheduled jobs keep derived/public data and analytics healthy:
+
+- `listings:reconcile` (hourly) rebuilds public listings from published inventory and removes orphan listings.
+- `stock:remind-stale` (daily 08:00) notifies owners of items not confirmed for 7+ days.
+- `data:prune` (daily 03:00) removes expired invitations (30 days), old anonymized search events (30 days), and
+  audit logs older than the retention period (365 days by default). Retention windows are configurable in
+  `config/tenancy.php`.
 
 ## 9. Search ranking
 
@@ -303,6 +319,6 @@ OpenAPI spec from this repo is authoritative if they ever differ.
 2. How are prescription-only medicines displayed publicly? Check local pharmacy and FDA rules; `is_prescription_only` supports hiding or flagging.
 3. Final freshness thresholds (48h / 7d are starting points).
 4. Whether pharmacies are comfortable publishing price; default to **unpublished price**, opt-in.
-5. Retention period for uploaded import files.
+5. Retention period for uploaded import files (initial defaults: invitations and search events 30 days, audit logs 365 days).
 6. Geocoding/map provider (commercial or self-hosted); OSM public servers are not for production traffic.
 7. Data Privacy Act (RA 10173) obligations: privacy notice, retention policy, registration thresholds.

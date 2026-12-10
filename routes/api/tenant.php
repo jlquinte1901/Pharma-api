@@ -7,8 +7,10 @@ use App\Http\Controllers\Api\V1\Tenant\BranchController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogMedicineController;
 use App\Http\Controllers\Api\V1\Tenant\CatalogSuggestionController;
 use App\Http\Controllers\Api\V1\Tenant\InventoryController;
+use App\Http\Controllers\Api\V1\Tenant\InvitationController;
 use App\Http\Controllers\Api\V1\Tenant\MembershipController;
 use App\Http\Controllers\Api\V1\Tenant\OrganizationController;
+use App\Http\Controllers\Api\V1\Tenant\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('tenant')
@@ -32,6 +34,17 @@ Route::prefix('tenant')
                     ->name('organizations.members.index');
                 Route::get('members/{membership}', [MembershipController::class, 'show'])
                     ->name('organizations.members.show');
+                Route::patch('members/{membership}', [MembershipController::class, 'update'])
+                    ->name('organizations.members.update');
+                Route::delete('members/{membership}', [MembershipController::class, 'destroy'])
+                    ->name('organizations.members.destroy');
+
+                Route::get('invitations', [InvitationController::class, 'index'])
+                    ->name('organizations.invitations.index');
+                Route::post('invitations', [InvitationController::class, 'store'])
+                    ->name('organizations.invitations.store');
+                Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])
+                    ->name('organizations.invitations.destroy');
 
                 Route::get('branches', [BranchController::class, 'index'])
                     ->name('branches.index');
@@ -85,5 +98,16 @@ Route::prefix('tenant')
                     ->name('catalog.suggestions.index');
                 Route::post('catalog/suggestions', [CatalogSuggestionController::class, 'store'])
                     ->name('catalog.suggestions.store');
+
+                Route::prefix('reports')->name('reports.')->group(function (): void {
+                    Route::get('summary', [ReportController::class, 'summary'])->name('summary');
+                    Route::get('low-stock', [ReportController::class, 'lowStock'])->name('low-stock');
+                    Route::get('stale-items', [ReportController::class, 'staleItems'])->name('stale-items');
+                    Route::get('movements', [ReportController::class, 'movements'])->name('movements');
+                    Route::get('staff-activity', [ReportController::class, 'staffActivity'])->name('staff-activity');
+                });
+
+                Route::get('audit-logs', [ReportController::class, 'auditLogs'])
+                    ->name('audit-logs.index');
             });
     });
