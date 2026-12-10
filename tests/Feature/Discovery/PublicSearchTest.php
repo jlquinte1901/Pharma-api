@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Discovery\Models\SearchEvent;
 use App\Domain\Tenancy\Models\Organization;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -67,6 +68,12 @@ it('ranks public search results through all five tiers and never leaks quantitie
 
     expect($encoded)->not->toContain('"quantity"')
         ->and($response->headers->get('Cache-Control'))->toContain('max-age=30');
+
+    $event = SearchEvent::query()->firstOrFail();
+
+    expect($event->query_term)->toBe('paracetamol')
+        ->and($event->coarse_grid)->toBe('8.49,124.65')
+        ->and($event->result_count)->toBe(5);
 });
 
 it('excludes suspended organizations and branches from public search', function (): void {

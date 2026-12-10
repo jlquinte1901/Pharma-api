@@ -33,6 +33,11 @@ final class OrganizationPolicy
         return $user->membershipFor($organization)?->role === TenantRole::Owner;
     }
 
+    public function manageStaff(User $user, Organization $organization): bool
+    {
+        return $this->viewMembers($user, $organization);
+    }
+
     public function viewAuditLog(User $user, Organization $organization): bool
     {
         if ($user->isPlatformAdmin()) {
@@ -40,6 +45,11 @@ final class OrganizationPolicy
         }
 
         return $user->membershipFor($organization)?->role === TenantRole::Owner;
+    }
+
+    public function viewReports(User $user, Organization $organization): bool
+    {
+        return $this->viewAuditLog($user, $organization);
     }
 
     public function suggestCatalog(User $user, Organization $organization): bool

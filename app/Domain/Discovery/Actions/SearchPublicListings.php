@@ -28,7 +28,7 @@ final class SearchPublicListings
     ) {}
 
     /**
-     * @return array{results: array<int, array<string, mixed>>, total: int}
+     * @return array{results: array<int, array<string, mixed>>, total: int, medicine_id: string|null}
      */
     public function handle(SearchPublicListingsData $data): array
     {
@@ -40,13 +40,13 @@ final class SearchPublicListings
         );
 
         if ($medicine === null) {
-            return ['results' => [], 'total' => 0];
+            return ['results' => [], 'total' => 0, 'medicine_id' => null];
         }
 
         $branches = $this->branchesNear($data);
 
         if ($branches->isEmpty()) {
-            return ['results' => [], 'total' => 0];
+            return ['results' => [], 'total' => 0, 'medicine_id' => $medicine->getKey()];
         }
 
         /** @var Collection<string, Collection<int, PublicListing>> $listings */
@@ -75,7 +75,7 @@ final class SearchPublicListings
             return [$left['rank_tier'], $left['distance_km']] <=> [$right['rank_tier'], $right['distance_km']];
         });
 
-        return ['results' => $results, 'total' => count($results)];
+        return ['results' => $results, 'total' => count($results), 'medicine_id' => $medicine->getKey()];
     }
 
     /**

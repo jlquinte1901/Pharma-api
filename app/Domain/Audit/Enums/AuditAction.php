@@ -14,6 +14,16 @@ final class AuditAction
 
     public const string MEMBERSHIP_CREATED = 'membership.created';
 
+    public const string MEMBERSHIP_UPDATED = 'membership.updated';
+
+    public const string MEMBERSHIP_REMOVED = 'membership.removed';
+
+    public const string STAFF_INVITED = 'staff.invited';
+
+    public const string STAFF_INVITATION_REVOKED = 'staff.invitation_revoked';
+
+    public const string STAFF_INVITATION_ACCEPTED = 'staff.invitation_accepted';
+
     public const string BRANCH_CREATED = 'branch.created';
 
     public const string BRANCH_UPDATED = 'branch.updated';
@@ -49,6 +59,8 @@ final class AuditAction
     public const string INVENTORY_ARCHIVED = 'inventory.archived';
 
     public const string PUBLIC_AVAILABILITY_REPORTED = 'public.availability_reported';
+
+    public const string STALE_STOCK_REMINDER = 'inventory.stale_stock_reminder';
 
     public const string REGISTERED = 'auth.registered';
 
