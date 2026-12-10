@@ -77,5 +77,33 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-suggest', function (Request $request): Limit {
             return Limit::perMinute(60)->by('suggest|'.$request->ip());
         });
+
+        RateLimiter::for('public-config', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('public-config|'.$request->ip());
+        });
+
+        RateLimiter::for('public-search', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('public-search|'.$request->ip());
+        });
+
+        RateLimiter::for('public-nearby', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('public-nearby|'.$request->ip());
+        });
+
+        RateLimiter::for('public-branch', function (Request $request): Limit {
+            return Limit::perMinute(120)->by('public-branch|'.$request->ip());
+        });
+
+        RateLimiter::for('public-reports', function (Request $request): array {
+            $reporterToken = $request->header('X-Reporter-Token');
+            $tokenKey = is_string($reporterToken) && $reporterToken !== ''
+                ? hash('sha256', $reporterToken)
+                : $request->ip();
+
+            return [
+                Limit::perMinute(5)->by('public-report|'.$tokenKey),
+                Limit::perMinute(20)->by('public-report-ip|'.$request->ip()),
+            ];
+        });
     }
 }

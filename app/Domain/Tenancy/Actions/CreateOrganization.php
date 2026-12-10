@@ -82,6 +82,7 @@ final class CreateOrganization
                 }
 
                 $roleModel = Role::findOrCreate($role->value, 'web');
+                $registrar->forgetCachedPermissions();
                 $roleModel->syncPermissions($permissionNames);
             }
         } finally {

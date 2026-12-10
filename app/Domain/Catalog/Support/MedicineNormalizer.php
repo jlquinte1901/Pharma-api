@@ -208,6 +208,26 @@ final class MedicineNormalizer
         return $this->formatNumber($number).$unit;
     }
 
+    public function normalizeStrengthExpression(string $value): string
+    {
+        $parts = preg_split('/\s*\+\s*/', trim($value)) ?: [$value];
+        $normalized = [];
+
+        foreach ($parts as $part) {
+            if (preg_match('/^([0-9.]+)\s*([a-zA-Zµ%\/].*)$/u', $part, $matches) === 1) {
+                $normalized[] = $this->normalizeStrength((float) $matches[1], $matches[2]);
+
+                continue;
+            }
+
+            $normalized[] = $this->normalizeText($part);
+        }
+
+        sort($normalized);
+
+        return implode('+', $normalized);
+    }
+
     public function formatStrength(float|int|string $value, string $unit): string
     {
         $normalizedUnit = $this->normalizeUnit($unit);

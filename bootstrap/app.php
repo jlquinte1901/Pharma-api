@@ -13,6 +13,7 @@ use App\Http\Middleware\EnsureOrganizationMembership;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleIdempotency;
+use App\Http\Middleware\PublicCacheHeaders;
 use App\Http\Middleware\RequireTwoFactor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'require-2fa' => RequireTwoFactor::class,
             'platform-admin' => EnsurePlatformAdmin::class,
             'idempotent' => HandleIdempotency::class,
+            'public-cache' => PublicCacheHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
