@@ -15,6 +15,7 @@ use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleIdempotency;
 use App\Http\Middleware\PublicCacheHeaders;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -39,6 +40,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->append(AssignRequestId::class);
+        $middleware->append(SecurityHeaders::class);
+
+        $trustedProxies = env('TRUSTED_PROXIES');
+
+        if (is_string($trustedProxies) && $trustedProxies !== '') {
+            $middleware->trustProxies(at: array_map('trim', explode(',', $trustedProxies)));
+        }
         $middleware->api(prepend: [ForceJsonResponse::class]);
 
         $middleware->alias([
