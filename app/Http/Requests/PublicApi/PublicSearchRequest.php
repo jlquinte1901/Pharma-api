@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\PublicApi;
 
+use App\Domain\Platform\Support\PlatformSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -19,6 +20,8 @@ final class PublicSearchRequest extends FormRequest
      */
     public function rules(): array
     {
+        $maxRadius = (int) app(PlatformSettings::class)->all()['radius.max_km'];
+
         return [
             'q' => ['required', 'string', 'min:2', 'max:200'],
             'medicine_id' => ['sometimes', 'nullable', 'uuid'],
@@ -27,7 +30,7 @@ final class PublicSearchRequest extends FormRequest
             'lat' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
             'lng' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
             'area' => ['sometimes', 'nullable', 'string', 'max:200'],
-            'radius_km' => ['sometimes', 'numeric', 'min:0.5', 'max:'.config('public.max_radius_km', 50)],
+            'radius_km' => ['sometimes', 'numeric', 'min:0.5', 'max:'.$maxRadius],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.config('public.per_page_max', 50)],
         ];

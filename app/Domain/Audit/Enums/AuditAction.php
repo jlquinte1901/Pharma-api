@@ -42,6 +42,16 @@ final class AuditAction
 
     public const string CATALOG_SUGGESTION_SUBMITTED = 'catalog.suggestion_submitted';
 
+    public const string PRODUCT_CREATED = 'catalog.product_created';
+
+    public const string PRODUCT_UPDATED = 'catalog.product_updated';
+
+    public const string CATALOG_SUGGESTION_RESOLVED = 'catalog.suggestion_resolved';
+
+    public const string CATALOG_ALIAS_REVIEWED = 'catalog.alias_reviewed';
+
+    public const string PLATFORM_SETTINGS_UPDATED = 'platform.settings_updated';
+
     public const string INVENTORY_CREATED = 'inventory.created';
 
     public const string INVENTORY_UPDATED = 'inventory.updated';
