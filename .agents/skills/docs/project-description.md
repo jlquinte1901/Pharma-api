@@ -202,6 +202,7 @@ Constraints:
 | BR-23 | Reports and audit logs are always scoped to the active organization; they never include another tenant's rows. |
 | BR-24 | Search analytics store the query term, resolved medicine, result count, and a rounded coarse grid cell only. Precise customer coordinates are never stored. |
 | BR-25 | Import previews are side-effect free: they never create or change inventory. Inventory changes happen only on explicit approval, and snapshot absence marking is skipped when any row was rejected. |
+| BR-26 | Platform settings are the canonical source for freshness thresholds, public radius options/cap, and the public disclaimer. Admin changes are audited, and the public config reflects them. |
 
 ## 8. Availability and freshness model
 
@@ -300,6 +301,10 @@ Import endpoints live under
 confirmation, mapping override, approve, and cancel. Reusable column layouts are stored under
 `…/import-templates`.
 
+The admin surface covers the organization/branch registry, medicine and product maintenance, alias review,
+catalog-suggestion resolution, platform summaries/data-quality reports, and platform settings. Data quality
+includes pending reviews, unverified branches, unmatched inventory, and duplicate inventory groups.
+
 The detailed request/response contract lives in the frontend repo (`docs/api-contract.md`); the generated
 OpenAPI spec from this repo is authoritative if they ever differ.
 
@@ -328,7 +333,7 @@ OpenAPI spec from this repo is authoritative if they ever differ.
 
 1. Initial catalog source: Philippine FDA registered-products data, Philippine National Formulary, or a curated seed? Confirm licensing and format.
 2. How are prescription-only medicines displayed publicly? Check local pharmacy and FDA rules; `is_prescription_only` supports hiding or flagging.
-3. Final freshness thresholds (48h / 7d are starting points).
+3. Final freshness thresholds (48h / 7d are starting points, now admin-configurable through platform settings).
 4. Whether pharmacies are comfortable publishing price; default to **unpublished price**, opt-in.
 5. Retention period for uploaded import files (initial defaults: invitations and search events 30 days, audit logs 365 days).
 6. Geocoding/map provider (commercial or self-hosted); OSM public servers are not for production traffic.

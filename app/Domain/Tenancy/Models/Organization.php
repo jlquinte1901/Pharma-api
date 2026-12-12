@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Tenancy\Enums\OrganizationStatus;
 use App\Models\User;
 use Database\Factories\OrganizationFactory;
@@ -82,6 +83,14 @@ class Organization extends Model
     public function branches(): HasMany
     {
         return $this->hasMany(Branch::class);
+    }
+
+    /**
+     * @return HasMany<InventoryItem, $this>
+     */
+    public function inventoryItems(): HasMany
+    {
+        return $this->hasMany(InventoryItem::class);
     }
 
     /**
