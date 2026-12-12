@@ -94,7 +94,9 @@ Route::prefix('tenant')
 
                 Route::prefix('branches/{branch}/imports')->name('imports.')->group(function (): void {
                     Route::get('/', [InventoryImportController::class, 'index'])->name('index');
-                    Route::post('/', [InventoryImportController::class, 'store'])->name('store');
+                    Route::post('/', [InventoryImportController::class, 'store'])
+                        ->middleware('throttle:tenant-imports')
+                        ->name('store');
                     Route::get('{import}', [InventoryImportController::class, 'show'])->name('show');
                     Route::get('{import}/rows', [InventoryImportController::class, 'rows'])->name('rows');
                     Route::patch('{import}/rows/{row}/match', [InventoryImportController::class, 'matchRow'])->name('rows.match');

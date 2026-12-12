@@ -21,9 +21,11 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Monolog\LogRecord;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -61,10 +63,23 @@ class AppServiceProvider extends ServiceProvider
             return rtrim((string) config('app.frontend_url'), '/').'/reset-password?'.$query;
         });
 
+        Log::pushProcessor(function (LogRecord $record): LogRecord {
+            $request = app()->bound('request') ? request() : null;
+            $record->extra['request_id'] = $request?->attributes->get('request_id');
+
+            return $record;
+        });
+
         RateLimiter::for('tenant', function (Request $request): Limit {
             $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
 
             return Limit::perMinute(120)->by((string) $key);
+        });
+
+        RateLimiter::for('tenant-imports', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(10)->by('imports|'.$key);
         });
 
         RateLimiter::for('admin', function (Request $request): Limit {

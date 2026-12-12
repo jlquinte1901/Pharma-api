@@ -84,11 +84,11 @@ See `docs/best-practices.md` §3 for the mechanism. Security requirements on top
 
 | Control | Requirement |
 |---|---|
-| Allowlist | `.xlsx`, `.xls`, `.csv` only; verify both extension **and** detected MIME type |
-| Size & shape limits | Max file size (e.g., 10 MB), max rows (e.g., 50,000), max columns, max sheet count |
+| Allowlist | `.xlsx`, `.csv`, `.ods` (legacy `.xls` must be converted); verify the extension and read only the first sheet |
+| Size & shape limits | Max file size 10 MB and max 20,000 rows by default, configurable in `config/imports.php` |
 | Storage | Private object storage, never under `public/`; random UUID filenames; original name stored as metadata only |
 | Access | Download only through authorized, time-limited signed URLs, and only for the owning org |
-| Parsing | Streaming parser; disable external entity loading/macros; reject password-protected or macro-enabled files; time/memory limits in the job |
+| Parsing | OpenSpout reader with a bounded row limit; only the first sheet; password-protected or macro-enabled files are not accepted; parsing runs in a queued job with a single attempt |
 | Content | Treat every cell as untrusted text. Cap string length. Strip control characters. Never `eval`, never use cell content in shell/paths/SQL |
 | Formula injection | Cells beginning with `=`, `+`, `-`, `@` are treated as text on import. When **exporting** CSV/XLSX (reports, error files), prefix such cells with `'` |
 | Malware | Optional ClamAV scan hook before parsing (recommended for production) |
@@ -165,3 +165,36 @@ See `docs/best-practices.md` §3 for the mechanism. Security requirements on top
 - Add public fields to a Resource without confirming they are intended for customers.
 - Use `withoutGlobalScopes()` in tenant code.
 - Mark a branch location as verified from application code that is not an admin verification action.
+
+## 15. Phase 9 hardening baseline (implemented)
+
+- `SecurityHeaders` middleware sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`, and HSTS only on HTTPS/production responses.
+- `GET /api/v1/health` checks database, cache, and storage and returns `503` when degraded. Laravel's `/up`
+  remains available for simple liveness checks.
+- CORS uses an explicit origin allowlist and explicit methods/headers; credentials remain enabled for the SPA.
+- Logs include the request id in the Monolog `extra` context. Request bodies, tokens, and coordinates are never
+  logged by application code.
+- Named rate limiters cover login, password reset, 2FA, tenant APIs, admin APIs, public search/geocode/config,
+  availability reports, and inventory uploads.
+- `.github/workflows/backend.yml` runs tests, Pint, PHPStan, `composer audit`, and the OpenAPI diff check against
+  a PostGIS service.
+
+## 16. Production readiness runbook
+
+Before exposing the API to real users:
+
+1. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the HTTPS origin, and
+   `SESSION_SECURE_COOKIE=true`. Keep `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` to real hosts only.
+2. Run `php artisan migrate --force`, clear/rebuild config and route caches, and run one queue worker plus
+   `php artisan schedule:work` (or cron for `schedule:run`).
+3. Back up PostgreSQL with PostGIS using `pg_dump`, encrypt the dump, copy it off-site, and test a restore into a
+   separate database at least once per release cycle.
+4. Keep the app database role least-privileged; run migrations with a separate DDL role.
+5. Terminate TLS at the proxy, set `TRUSTED_PROXIES` to the proxy IPs/CIDRs, forward only the required headers,
+   and configure the proxy to omit query strings from `/api/v1/public/*` access logs so coordinates are not retained.
+6. Verify `/api/v1/health` and `/up` from the load balancer, monitor `429` and `5xx` rates, and alert on failed
+   queue jobs and stale imports.
+7. Rotate `APP_KEY` only with the documented key-rotation procedure; rotate database, map, and mail credentials
+   on staff changes or suspected exposure.
+8. Keep the incident-response contacts, tenant suspension procedure, and breach-notification timeline current.
