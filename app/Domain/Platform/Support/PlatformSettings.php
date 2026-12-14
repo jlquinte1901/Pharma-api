@@ -16,20 +16,35 @@ final class PlatformSettings
      */
     public function all(): array
     {
-        return Cache::remember(self::CACHE_KEY, now()->addHour(), function (): array {
-            $stored = PlatformSetting::query()
-                ->get()
-                ->mapWithKeys(fn (PlatformSetting $setting): array => [$setting->key => $setting->value])
-                ->all();
+        try {
+            return Cache::remember(self::CACHE_KEY, now()->addHour(), function (): array {
+                $stored = PlatformSetting::query()
+                    ->get()
+                    ->mapWithKeys(fn (PlatformSetting $setting): array => [$setting->key => $setting->value])
+                    ->all();
 
-            return [
-                'freshness.fresh_hours' => (int) ($stored['freshness.fresh_hours'] ?? config('public.freshness.fresh_hours', 48)),
-                'freshness.unknown_after_hours' => (int) ($stored['freshness.unknown_after_hours'] ?? config('public.freshness.unknown_after_hours', 168)),
-                'radius.options' => array_values((array) ($stored['radius.options'] ?? config('public.radius_options_km', [2, 5, 10]))),
-                'radius.max_km' => (int) ($stored['radius.max_km'] ?? config('public.max_radius_km', 50)),
-                'disclaimer' => (string) ($stored['disclaimer'] ?? config('public.disclaimer')),
-            ];
-        });
+                return $this->mergeDefaults($stored);
+            });
+        } catch (\Throwable) {
+            // Documentation generation, health checks, and early boot may run
+            // before the database/cache schema exists. Fall back to config.
+            return $this->mergeDefaults([]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $stored
+     * @return array<string, mixed>
+     */
+    private function mergeDefaults(array $stored): array
+    {
+        return [
+            'freshness.fresh_hours' => (int) ($stored['freshness.fresh_hours'] ?? config('public.freshness.fresh_hours', 48)),
+            'freshness.unknown_after_hours' => (int) ($stored['freshness.unknown_after_hours'] ?? config('public.freshness.unknown_after_hours', 168)),
+            'radius.options' => array_values((array) ($stored['radius.options'] ?? config('public.radius_options_km', [2, 5, 10]))),
+            'radius.max_km' => (int) ($stored['radius.max_km'] ?? config('public.max_radius_km', 50)),
+            'disclaimer' => (string) ($stored['disclaimer'] ?? config('public.disclaimer')),
+        ];
     }
 
     /**

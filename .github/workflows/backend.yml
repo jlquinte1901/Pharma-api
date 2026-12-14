@@ -68,6 +68,9 @@ jobs:
       - name: Dependency audit
         run: composer audit
 
+      - name: Prepare schema for OpenAPI export
+        run: php artisan migrate:fresh --force
+
       - name: Verify OpenAPI export
         run: |
           php artisan scramble:export --fail-on-unknown

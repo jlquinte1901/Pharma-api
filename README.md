@@ -88,8 +88,12 @@ php artisan test --compact
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 composer audit
-php artisan scramble:export
+php artisan migrate --force
+php artisan scramble:export --fail-on-unknown
 ```
+
+Scramble reads model columns from the database. If you export against an empty database,
+run migrations first or it will emit `MD001` warnings and may omit model fields.
 
 ## Documentation
 
