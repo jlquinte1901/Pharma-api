@@ -2903,7 +2903,34 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "checks": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "app": {
+                                            "type": "string"
+                                        },
+                                        "environment": {
+                                            "type": "string"
+                                        },
+                                        "generated_at": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "checks",
+                                        "app",
+                                        "environment",
+                                        "generated_at"
+                                    ]
                                 }
                             }
                         }
@@ -2922,6 +2949,43 @@
                                     },
                                     "required": [
                                         "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "checks": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "app": {
+                                            "type": "string"
+                                        },
+                                        "environment": {
+                                            "type": "string"
+                                        },
+                                        "generated_at": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "checks",
+                                        "app",
+                                        "environment",
+                                        "generated_at"
                                     ]
                                 }
                             }
@@ -12606,19 +12670,8 @@
                                     ]
                                 },
                                 "permissions": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
-                                        },
-                                        {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 0,
-                                            "maxItems": 0
-                                        }
-                                    ]
+                                    "type": "array",
+                                    "items": {}
                                 },
                                 "branch_ids": {
                                     "type": [
@@ -13198,7 +13251,10 @@
                                 }
                             },
                             "is_open_now": {
-                                "type": "string"
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
                             },
                             "medicine": {
                                 "type": "array",
@@ -13219,14 +13275,19 @@
                                 "items": {}
                             },
                             "availability": {
-                                "type": "string",
-                                "const": "not_listed"
+                                "type": "string"
                             },
                             "freshness": {
-                                "type": "null"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "last_confirmed_at": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "price": {
                                 "type": [
@@ -13400,7 +13461,10 @@
                                 }
                             },
                             "is_open_now": {
-                                "type": "string"
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
                             }
                         },
                         "required": [
@@ -13551,7 +13615,10 @@
                         }
                     },
                     "is_open_now": {
-                        "type": "string"
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
                     }
                 },
                 "required": [

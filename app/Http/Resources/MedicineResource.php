@@ -29,8 +29,8 @@ final class MedicineResource extends JsonResource
         return [
             'id' => $this->getKey(),
             'generic_name' => $this->generic_name,
-            'label' => $presenter->label($medicine),
-            'strength' => $presenter->strength($medicine),
+            'label' => (string) $presenter->label($medicine),
+            'strength' => (string) $presenter->strength($medicine),
             'dosage_form' => $this->dosage_form,
             'status' => $this->status->value,
             'is_prescription_only' => $this->is_prescription_only,
@@ -41,7 +41,7 @@ final class MedicineResource extends JsonResource
                     'name' => $ingredient->ingredient_name,
                     'strength_value' => $ingredient->strength_value,
                     'strength_unit' => $ingredient->strength_unit,
-                    'strength' => $normalizer->formatStrength($ingredient->strength_value, $ingredient->strength_unit),
+                    'strength' => (string) $normalizer->formatStrength($ingredient->strength_value, $ingredient->strength_unit),
                 ])
                 ->all(),
             'products' => MedicineProductResource::collection($this->products),

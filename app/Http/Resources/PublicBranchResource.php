@@ -28,11 +28,13 @@ class PublicBranchResource extends JsonResource
             ->values()
             ->map(fn (BranchHour $hour): array => [
                 'day_of_week' => $hour->day_of_week,
-                'opens_at' => $hour->opens_at === null ? null : substr($hour->opens_at, 0, 5),
-                'closes_at' => $hour->closes_at === null ? null : substr($hour->closes_at, 0, 5),
+                'opens_at' => $hour->opens_at === null ? null : (string) substr($hour->opens_at, 0, 5),
+                'closes_at' => $hour->closes_at === null ? null : (string) substr($hour->closes_at, 0, 5),
                 'is_closed' => $hour->is_closed,
             ])
             ->all();
+
+        $isOpenNow = app(BranchOpenStatus::class)->isOpenNow($branch);
 
         return [
             'id' => $this->getKey(),
@@ -54,7 +56,7 @@ class PublicBranchResource extends JsonResource
             'phone' => $this->phone,
             'location_verification' => $this->verification_status->value,
             'hours' => $hours,
-            'is_open_now' => app(BranchOpenStatus::class)->isOpenNow($branch),
+            'is_open_now' => $isOpenNow === null ? null : (bool) $isOpenNow,
         ];
     }
 }

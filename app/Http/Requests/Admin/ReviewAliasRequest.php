@@ -23,6 +23,7 @@ final class ReviewAliasRequest extends FormRequest
         return [
             'status' => [
                 'required',
+                'string',
                 Rule::in([AliasStatus::Approved->value, AliasStatus::Rejected->value]),
             ],
         ];

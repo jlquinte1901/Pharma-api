@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use Dedoc\Scramble\Attributes\Response as ResponseAttribute;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,8 @@ use Throwable;
 
 final class HealthController
 {
+    #[ResponseAttribute(status: 200, type: 'array{status: string, checks: array<string, string>, app: string, environment: string, generated_at: string}')]
+    #[ResponseAttribute(status: 503, type: 'array{status: string, checks: array<string, string>, app: string, environment: string, generated_at: string}')]
     public function __invoke(): JsonResponse
     {
         $checks = [

@@ -62,11 +62,15 @@ final class MapboxGeocoder
                 continue;
             }
 
+            $placeType = is_array($feature['place_type'] ?? null)
+                ? ($feature['place_type'][0] ?? null)
+                : null;
+
             $results[] = [
                 'label' => (string) $feature['place_name'],
                 'lat' => (float) $latitude,
                 'lng' => (float) $longitude,
-                'type' => is_array($feature['place_type'] ?? null) ? ($feature['place_type'][0] ?? null) : null,
+                'type' => $placeType === null ? null : (string) $placeType,
                 'place_id' => isset($feature['id']) ? (string) $feature['id'] : null,
             ];
         }

@@ -70,5 +70,5 @@ jobs:
 
       - name: Verify OpenAPI export
         run: |
-          php artisan scramble:export
+          php artisan scramble:export --fail-on-unknown
           git diff --exit-code -- api.json

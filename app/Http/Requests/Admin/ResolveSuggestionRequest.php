@@ -20,7 +20,7 @@ final class ResolveSuggestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => ['required', Rule::in(['approve', 'reject', 'merge'])],
+            'action' => ['required', 'string', Rule::in(['approve', 'reject', 'merge'])],
             'medicine_id' => ['required_if:action,merge', 'nullable', 'uuid', Rule::exists('medicines', 'id')],
         ];
     }

@@ -24,6 +24,7 @@ final class AdjustStockRequest extends FormRequest
         return [
             'type' => [
                 'required',
+                'string',
                 Rule::in([
                     MovementType::Receipt->value,
                     MovementType::SaleAdjustment->value,
