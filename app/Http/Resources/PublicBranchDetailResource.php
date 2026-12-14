@@ -40,6 +40,7 @@ final class PublicBranchDetailResource extends JsonResource
 
         $listing = $this->bestListing['listing'] ?? null;
         $product = $listing?->product;
+        $lastConfirmedAt = $listing?->last_stock_confirmed_at?->toIso8601String();
 
         $data['medicine'] = (new PublicMedicineResource($this->medicine))->resolve();
         $data['product'] = $product !== null
@@ -48,11 +49,13 @@ final class PublicBranchDetailResource extends JsonResource
         $data['listing'] = $listing !== null
             ? (new PublicListingResource($listing))->resolve()
             : null;
-        $data['availability'] = $listing?->availability->value ?? 'not_listed';
-        $data['freshness'] = $this->bestListing !== null ? $this->bestListing['freshness']->value : null;
-        $data['last_confirmed_at'] = $listing?->last_stock_confirmed_at?->toIso8601String();
+        $data['availability'] = $listing !== null ? (string) $listing->availability->value : 'not_listed';
+        $data['freshness'] = $this->bestListing !== null
+            ? (string) $this->bestListing['freshness']->value
+            : null;
+        $data['last_confirmed_at'] = $lastConfirmedAt === null ? null : (string) $lastConfirmedAt;
         $data['price'] = $listing?->price !== null
-            ? ['amount' => $listing->price, 'currency' => 'PHP']
+            ? ['amount' => (string) $listing->price, 'currency' => 'PHP']
             : null;
 
         return $data;

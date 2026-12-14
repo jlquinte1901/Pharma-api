@@ -38,6 +38,7 @@ final class MeController
 
                 $permissionsByMembership[$membership->getKey()] = $user->getAllPermissions()
                     ->pluck('name')
+                    ->map(fn (mixed $permission): string => (string) $permission)
                     ->sort()
                     ->values()
                     ->all();

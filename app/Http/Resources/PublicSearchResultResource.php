@@ -21,6 +21,22 @@ final class PublicSearchResultResource extends JsonResource
         /** @var PublicSearchResultData $result */
         $result = $this->resource;
 
-        return $result->data;
+        return [
+            'branch' => new PublicBranchResource($result->branch),
+            'medicine' => new PublicMedicineResource($result->medicine),
+            'product' => $result->product !== null
+                ? new PublicProductResource($result->product)
+                : null,
+            'listing' => $result->listing !== null
+                ? new PublicListingResource($result->listing)
+                : null,
+            'rank_tier' => $result->rankTier,
+            'availability' => $result->availability,
+            'freshness' => $result->freshness?->value,
+            'distance_km' => $result->distanceKm,
+            'last_confirmed_at' => $result->lastConfirmedAt?->toIso8601String(),
+            'price' => $result->price,
+            'is_open_now' => $result->isOpenNow,
+        ];
     }
 }

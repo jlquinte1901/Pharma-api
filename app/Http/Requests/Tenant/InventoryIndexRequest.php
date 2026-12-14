@@ -23,11 +23,11 @@ final class InventoryIndexRequest extends FormRequest
     {
         return [
             'search' => ['sometimes', 'nullable', 'string', 'max:200'],
-            'match_status' => ['sometimes', Rule::enum(MatchStatus::class)],
-            'low_stock' => ['sometimes', Rule::in(['true', 'false', '1', '0'])],
-            'published' => ['sometimes', Rule::in(['true', 'false', '1', '0'])],
-            'freshness' => ['sometimes', Rule::enum(Freshness::class)],
-            'not_in_snapshot' => ['sometimes', Rule::in(['true', 'false', '1', '0'])],
+            'match_status' => ['sometimes', 'string', Rule::enum(MatchStatus::class)],
+            'low_stock' => ['sometimes', 'string', Rule::in(['true', 'false', '1', '0'])],
+            'published' => ['sometimes', 'string', Rule::in(['true', 'false', '1', '0'])],
+            'freshness' => ['sometimes', 'string', Rule::enum(Freshness::class)],
+            'not_in_snapshot' => ['sometimes', 'string', Rule::in(['true', 'false', '1', '0'])],
             'sort' => ['sometimes', 'string', Rule::in([
                 'local_name',
                 '-local_name',

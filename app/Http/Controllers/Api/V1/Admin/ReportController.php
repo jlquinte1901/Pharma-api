@@ -75,9 +75,9 @@ final class ReportController
                 'unmatched_inventory_items' => DB::table('inventory_items')->whereNull('deleted_at')->where('match_status', 'unmatched')->count(),
                 'duplicate_inventory_groups' => $duplicateGroups->count(),
                 'duplicates' => $duplicateGroups->map(fn ($row): array => [
-                    'branch_id' => $row->branch_id,
-                    'normalized_name' => $row->normalized_name,
-                    'unit' => $row->unit,
+                    'branch_id' => (string) $row->branch_id,
+                    'normalized_name' => (string) $row->normalized_name,
+                    'unit' => (string) $row->unit,
                     'item_count' => (int) $row->item_count,
                 ])->values()->all(),
                 'generated_at' => now()->toIso8601String(),

@@ -22,7 +22,7 @@ final class ImportResource extends JsonResource
             'id' => $this->getKey(),
             'mode' => $this->mode->value,
             'status' => $this->status->value,
-            'branch' => (new BranchSummaryResource($this->branch))->resolve($request),
+            'branch' => new BranchSummaryResource($this->branch),
             'original_filename' => $this->original_filename,
             'mime_type' => $this->mime_type,
             'size_bytes' => $this->size_bytes,
@@ -39,7 +39,7 @@ final class ImportResource extends JsonResource
             'error_summary' => $this->error_summary,
             'failure_message' => $this->failure_message,
             'uploaded_by' => $this->uploader !== null
-                ? (new UserSummaryResource($this->uploader))->resolve($request)
+                ? new UserSummaryResource($this->uploader)
                 : null,
             'approved_at' => $this->approved_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),

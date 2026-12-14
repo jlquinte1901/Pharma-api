@@ -23,6 +23,8 @@ final class InventoryItemResource extends JsonResource
     {
         $availability = app(InventoryAvailability::class)->derive($this->resource);
         $freshness = app(FreshnessCalculator::class)->calculate($this->last_stock_confirmed_at);
+        $availabilityValue = $availability === null ? null : (string) $availability->value;
+        $freshnessValue = (string) $freshness->value;
         $medicine = $this->medicine;
         $product = $this->product;
 
@@ -34,7 +36,7 @@ final class InventoryItemResource extends JsonResource
                 ? null
                 : [
                     'id' => $medicine->getKey(),
-                    'label' => app(MedicinePresenter::class)->label($medicine),
+                    'label' => (string) app(MedicinePresenter::class)->label($medicine),
                 ],
             'product' => $product === null
                 ? null
@@ -50,9 +52,9 @@ final class InventoryItemResource extends JsonResource
                 ? null
                 : ['amount' => $this->price, 'currency' => 'PHP'],
             'availability_mode' => $this->availability_mode->value,
-            'availability' => $availability?->value,
+            'availability' => $availabilityValue,
             'is_published' => $this->is_published,
-            'freshness' => $freshness->value,
+            'freshness' => $freshnessValue,
             'last_stock_confirmed_at' => $this->last_stock_confirmed_at?->toIso8601String(),
             'not_in_latest_snapshot_at' => $this->not_in_latest_snapshot_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),

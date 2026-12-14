@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1\Public;
 
 use App\Domain\Catalog\Support\MedicineNormalizer;
 use App\Domain\Discovery\Actions\SearchPublicListings;
-use App\Domain\Discovery\DTOs\PublicSearchResultData;
 use App\Domain\Discovery\DTOs\SearchPublicListingsData;
 use App\Domain\Discovery\Models\SearchEvent;
 use App\Http\Requests\PublicApi\PublicSearchRequest;
@@ -85,7 +84,6 @@ final class PublicSearchController
 
         $items = collect($payload['results'])
             ->forPage($page, $perPage)
-            ->map(fn (array $result): PublicSearchResultData => new PublicSearchResultData($result))
             ->values();
 
         $paginator = new LengthAwarePaginator(
