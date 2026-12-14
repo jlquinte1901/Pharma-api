@@ -1,58 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PharmaSpot API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel REST API for PharmaSpot: multi-tenant pharmacy inventory, safe spreadsheet imports, and public medicine discovery.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3+ with `pdo_pgsql`
+- PostgreSQL 16+ with **PostGIS**
+- Composer
+- Redis is recommended for production cache/queues; the local default is database-backed cache/queue.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Run queue and scheduler processes for imports, reminders, and pruning:
 
-## Contributing
+```bash
+php artisan queue:work
+php artisan schedule:work
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Database defaults in `.env.example`:
 
-## Code of Conduct
+```text
+DB_DATABASE=pharmaspot
+DB_USERNAME=postgres
+DB_PASSWORD=
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Tests use the separate `pharmaspot_testing` database configured in `phpunit.xml`.
 
-## Security Vulnerabilities
+## Demo data
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`php artisan migrate:fresh --seed` creates:
 
-## License
+- 3 active pharmacies: **Demo Pharmacy**, **CarePoint Pharmacy**, and **MediLink Pharmacy**
+- 3 branches per pharmacy around Cagayan de Oro
+- 100 active medicines in stock per pharmacy
+- mixed availability and freshness: fresh, overdue, unknown, low stock, and out of stock
+- published listings suitable for public search demos
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Demo accounts (password `password`):
+
+| Email | Role | Pharmacy |
+|---|---|---|
+| `demo-owner@pharmaspot.local` | Owner | Demo Pharmacy |
+| `carepoint-owner@pharmaspot.local` | Owner | CarePoint Pharmacy |
+| `medilink-owner@pharmaspot.local` | Owner | MediLink Pharmacy |
+| `demo-staff@pharmaspot.local` | Staff | Demo Pharmacy (Downtown only) |
+| `carepoint-staff@pharmaspot.local` | Staff | CarePoint Pharmacy (Gusa only) |
+| `medilink-staff@pharmaspot.local` | Staff | MediLink Pharmacy (Center only) |
+
+In the local environment, demo owners are seeded with 2FA enabled using the development-only
+TOTP secret `JBSWY3DPEHPK3PXP` (and demo recovery codes). Staff accounts do not require 2FA.
+
+Create a platform admin with:
+
+```bash
+php artisan platform:create-admin admin@pharmaspot.local --password=password
+```
+
+Platform admins also require 2FA.
+
+## API contract
+
+- Generated OpenAPI: [`api.json`](api.json)
+- Regenerate with `php artisan scramble:export`
+- Public config: `GET /api/v1/public/config`
+- Health: `GET /api/v1/health` or `/up`
+
+Sanctum SPA flow:
+
+1. `GET /sanctum/csrf-cookie`
+2. Send `X-XSRF-TOKEN` on state-changing requests
+3. Keep the frontend origin in `SANCTUM_STATEFUL_DOMAINS` and `CORS_ALLOWED_ORIGINS`
+
+## Verification
+
+```bash
+php artisan test --compact
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+composer audit
+php artisan scramble:export
+```
+
+## Documentation
+
+- [Domain and business rules](.agents/skills/docs/project-description.md)
+- [Engineering practices](.agents/skills/docs/best-practices.md)
+- [Security and operations](.agents/skills/docs/security.md)
+- [Agent conventions](AGENTS.md)

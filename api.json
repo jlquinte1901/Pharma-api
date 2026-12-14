@@ -11938,8 +11938,7 @@
                         ]
                     },
                     "branch": {
-                        "type": "array",
-                        "items": {}
+                        "$ref": "#/components/schemas/BranchSummaryResource"
                     },
                     "original_filename": {
                         "type": "string"
@@ -12011,11 +12010,14 @@
                         ]
                     },
                     "uploaded_by": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummaryResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "approved_at": {
                         "type": [
@@ -13417,9 +13419,375 @@
                 ],
                 "title": "PublicBranchDetailResource"
             },
+            "PublicBranchResource": {
+                "type": "object",
+                "properties": {
+                    "id": {},
+                    "name": {
+                        "type": "string"
+                    },
+                    "organization_name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "active",
+                            "suspended"
+                        ]
+                    },
+                    "address": {
+                        "type": "object",
+                        "properties": {
+                            "line_1": {
+                                "type": "string"
+                            },
+                            "line_2": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "barangay": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "city_municipality": {
+                                "type": "string"
+                            },
+                            "province": {
+                                "type": "string"
+                            },
+                            "postal_code": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "country": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "line_1",
+                            "line_2",
+                            "barangay",
+                            "city_municipality",
+                            "province",
+                            "postal_code",
+                            "country"
+                        ]
+                    },
+                    "location": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "lat": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "lng": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "lat",
+                            "lng"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location_verification": {
+                        "type": "string",
+                        "enum": [
+                            "declared",
+                            "verified"
+                        ]
+                    },
+                    "hours": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "day_of_week": {
+                                    "type": "integer"
+                                },
+                                "opens_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "closes_at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "is_closed": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "day_of_week",
+                                "opens_at",
+                                "closes_at",
+                                "is_closed"
+                            ]
+                        }
+                    },
+                    "is_open_now": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "organization_name",
+                    "status",
+                    "address",
+                    "location",
+                    "phone",
+                    "location_verification",
+                    "hours",
+                    "is_open_now"
+                ],
+                "title": "PublicBranchResource"
+            },
+            "PublicListingResource": {
+                "type": "object",
+                "properties": {
+                    "id": {},
+                    "branch_id": {
+                        "type": "string"
+                    },
+                    "medicine_id": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "availability": {
+                        "type": "string",
+                        "enum": [
+                            "in_stock",
+                            "low",
+                            "out_of_stock"
+                        ]
+                    },
+                    "price": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "currency": {
+                                "type": "string",
+                                "const": "PHP"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency"
+                        ]
+                    },
+                    "last_stock_confirmed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "published_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "branch_id",
+                    "medicine_id",
+                    "product_id",
+                    "availability",
+                    "price",
+                    "last_stock_confirmed_at",
+                    "published_at"
+                ],
+                "title": "PublicListingResource"
+            },
+            "PublicMedicineResource": {
+                "type": "object",
+                "properties": {
+                    "id": {},
+                    "generic_name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "strength": {
+                        "type": "string"
+                    },
+                    "dosage_form": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "generic_name",
+                    "label",
+                    "strength",
+                    "dosage_form"
+                ],
+                "title": "PublicMedicineResource"
+            },
+            "PublicProductResource": {
+                "type": "object",
+                "properties": {
+                    "id": {},
+                    "brand_name": {
+                        "type": "string"
+                    },
+                    "pack_size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pack_unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pack_label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "brand_name",
+                    "pack_size",
+                    "pack_unit",
+                    "pack_label"
+                ],
+                "title": "PublicProductResource"
+            },
             "PublicSearchResultResource": {
                 "type": "object",
-                "additionalProperties": {},
+                "properties": {
+                    "branch": {
+                        "$ref": "#/components/schemas/PublicBranchResource"
+                    },
+                    "medicine": {
+                        "$ref": "#/components/schemas/PublicMedicineResource"
+                    },
+                    "product": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicProductResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "listing": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PublicListingResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "rank_tier": {
+                        "type": "integer"
+                    },
+                    "availability": {
+                        "type": "string"
+                    },
+                    "freshness": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "fresh",
+                            "overdue",
+                            "unknown",
+                            null
+                        ]
+                    },
+                    "distance_km": {
+                        "type": "number"
+                    },
+                    "last_confirmed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "price": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "string"
+                            },
+                            "currency": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency"
+                        ]
+                    },
+                    "is_open_now": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "branch",
+                    "medicine",
+                    "product",
+                    "listing",
+                    "rank_tier",
+                    "availability",
+                    "freshness",
+                    "distance_km",
+                    "last_confirmed_at",
+                    "price",
+                    "is_open_now"
+                ],
                 "title": "PublicSearchResultResource"
             },
             "RegisterRequest": {

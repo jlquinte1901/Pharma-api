@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Discovery\Actions;
 
 use App\Domain\Catalog\Models\Medicine;
+use App\Domain\Discovery\DTOs\PublicSearchResultData;
 use App\Domain\Discovery\DTOs\SearchPublicListingsData;
 use App\Domain\Discovery\Support\BestPublicListing;
 use App\Domain\Discovery\Support\BranchOpenStatus;
@@ -13,10 +14,6 @@ use App\Domain\Inventory\Models\PublicListing;
 use App\Domain\Tenancy\Enums\BranchStatus;
 use App\Domain\Tenancy\Enums\OrganizationStatus;
 use App\Domain\Tenancy\Models\Branch;
-use App\Http\Resources\PublicBranchResource;
-use App\Http\Resources\PublicListingResource;
-use App\Http\Resources\PublicMedicineResource;
-use App\Http\Resources\PublicProductResource;
 use Illuminate\Support\Collection;
 
 final class SearchPublicListings
@@ -28,7 +25,7 @@ final class SearchPublicListings
     ) {}
 
     /**
-     * @return array{results: array<int, array<string, mixed>>, total: int, medicine_id: string|null}
+     * @return array{results: array<int, PublicSearchResultData>, total: int, medicine_id: string|null}
      */
     public function handle(SearchPublicListingsData $data): array
     {
@@ -71,8 +68,8 @@ final class SearchPublicListings
             );
         }
 
-        usort($results, static function (array $left, array $right): int {
-            return [$left['rank_tier'], $left['distance_km']] <=> [$right['rank_tier'], $right['distance_km']];
+        usort($results, static function (PublicSearchResultData $left, PublicSearchResultData $right): int {
+            return [$left->rankTier, $left->distanceKm] <=> [$right->rankTier, $right->distanceKm];
         });
 
         return ['results' => $results, 'total' => count($results), 'medicine_id' => $medicine->getKey()];
@@ -107,30 +104,23 @@ final class SearchPublicListings
 
     /**
      * @param  array{listing: PublicListing, rank_tier: int, freshness: Freshness}|null  $best
-     * @return array<string, mixed>
      */
-    private function result(Branch $branch, Medicine $medicine, ?array $best, ?PublicListing $listing): array
+    private function result(Branch $branch, Medicine $medicine, ?array $best, ?PublicListing $listing): PublicSearchResultData
     {
-        $listingData = $listing !== null
-            ? (new PublicListingResource($listing))->resolve(request())
-            : null;
-
-        return [
-            'branch' => (new PublicBranchResource($branch))->resolve(request()),
-            'medicine' => (new PublicMedicineResource($medicine))->resolve(request()),
-            'product' => $listing?->product !== null
-                ? (new PublicProductResource($listing->product))->resolve(request())
-                : null,
-            'listing' => $listingData,
-            'rank_tier' => $best['rank_tier'] ?? 5,
-            'availability' => $listing?->availability->value ?? 'not_listed',
-            'freshness' => $best !== null ? $best['freshness']->value : null,
-            'distance_km' => round((float) $branch->distance_km, 2),
-            'last_confirmed_at' => $listing?->last_stock_confirmed_at?->toIso8601String(),
-            'price' => $listing?->price !== null
+        return new PublicSearchResultData(
+            branch: $branch,
+            medicine: $medicine,
+            product: $listing?->product,
+            listing: $listing,
+            rankTier: $best['rank_tier'] ?? 5,
+            availability: $listing?->availability->value ?? 'not_listed',
+            freshness: $best['freshness'] ?? null,
+            distanceKm: round((float) $branch->distance_km, 2),
+            lastConfirmedAt: $listing?->last_stock_confirmed_at,
+            price: $listing?->price !== null
                 ? ['amount' => $listing->price, 'currency' => 'PHP']
                 : null,
-            'is_open_now' => $this->openStatus->isOpenNow($branch),
-        ];
+            isOpenNow: $this->openStatus->isOpenNow($branch),
+        );
     }
 }
