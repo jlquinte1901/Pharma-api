@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Discovery\Models\SearchEvent;
 use App\Domain\Tenancy\Models\Organization;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 afterEach(function (): void {
@@ -134,6 +135,57 @@ it('accepts an area by geocoding it server-side', function (): void {
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.branch.id', $branch->getKey());
+});
+
+it('serves a repeated identical search from the database cache without DTO unserialization errors', function (): void {
+    config([
+        'cache.default' => 'database',
+        'cache.serializable_classes' => false,
+    ]);
+    Cache::store('database')->flush();
+
+    [$organization, $owner] = tenantWithOwner(null, 'Discovery Pharmacy');
+    $medicine = medicineFor('Paracetamol', 'tablet', [
+        ['name' => 'Paracetamol', 'value' => 500, 'unit' => 'mg'],
+    ], false);
+    $branch = branchFor($organization, $owner, [
+        'name' => 'Cached branch',
+        'latitude' => 8.4851,
+        'longitude' => 124.6472,
+    ]);
+    publishedListingFor($branch, $owner, $medicine, 100, 20, now());
+
+    $url = '/api/v1/public/search?q=paracetamol&lat=8.4851&lng=124.6472&radius_km=5';
+
+    $this->getJson($url)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.rank_tier', 1)
+        ->assertJsonPath('data.0.availability', 'in_stock');
+
+    $this->getJson($url)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.branch.name', 'Cached branch')
+        ->assertJsonPath('data.0.rank_tier', 1)
+        ->assertJsonPath('data.0.availability', 'in_stock')
+        ->assertJsonStructure([
+            'data' => [[
+                'branch' => ['id', 'name', 'organization_name', 'address', 'location', 'hours', 'is_open_now'],
+                'medicine' => ['id', 'generic_name', 'label', 'strength', 'dosage_form'],
+                'rank_tier',
+                'availability',
+                'freshness',
+                'distance_km',
+                'listing',
+                'price',
+                'is_open_now',
+            ]],
+            'meta' => ['current_page', 'last_page', 'per_page', 'total'],
+            'links' => ['first', 'last', 'prev', 'next'],
+            'generated_at',
+            'disclaimer',
+        ]);
 });
 
 it('requires a location or area for public search', function (): void {

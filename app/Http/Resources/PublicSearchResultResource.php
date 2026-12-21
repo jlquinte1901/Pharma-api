@@ -18,17 +18,22 @@ final class PublicSearchResultResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var PublicSearchResultData $result */
+        /** @var PublicSearchResultData|array<string, mixed> $result */
         $result = $this->resource;
 
+        // Cached searches are plain arrays so they survive serializable_classes=false.
+        if (is_array($result)) {
+            return $result;
+        }
+
         return [
-            'branch' => new PublicBranchResource($result->branch),
-            'medicine' => new PublicMedicineResource($result->medicine),
+            'branch' => (new PublicBranchResource($result->branch))->resolve($request),
+            'medicine' => (new PublicMedicineResource($result->medicine))->resolve($request),
             'product' => $result->product !== null
-                ? new PublicProductResource($result->product)
+                ? (new PublicProductResource($result->product))->resolve($request)
                 : null,
             'listing' => $result->listing !== null
-                ? new PublicListingResource($result->listing)
+                ? (new PublicListingResource($result->listing))->resolve($request)
                 : null,
             'rank_tier' => $result->rankTier,
             'availability' => $result->availability,
