@@ -40,9 +40,9 @@ final class DiscoveryDemoSeeder extends Seeder
             'email' => 'demo-owner@pharmaspot.local',
             'staff_email' => 'demo-staff@pharmaspot.local',
             'branches' => [
-                ['name' => 'Demo Pharmacy - Downtown', 'lat' => 8.4851, 'lng' => 124.6472],
-                ['name' => 'Demo Pharmacy - Divisoria', 'lat' => 8.4772, 'lng' => 124.6460],
-                ['name' => 'Demo Pharmacy - Uptown', 'lat' => 8.5000, 'lng' => 124.6500],
+                ['name' => 'Demo Pharmacy - Downtown', 'lat' => 8.9475, 'lng' => 125.5406],
+                ['name' => 'Demo Pharmacy - Langihan', 'lat' => 8.9396, 'lng' => 125.5394],
+                ['name' => 'Demo Pharmacy - Villa Kananga', 'lat' => 8.9624, 'lng' => 125.5434],
             ],
         ],
         [
@@ -50,9 +50,9 @@ final class DiscoveryDemoSeeder extends Seeder
             'email' => 'carepoint-owner@pharmaspot.local',
             'staff_email' => 'carepoint-staff@pharmaspot.local',
             'branches' => [
-                ['name' => 'CarePoint - Gusa', 'lat' => 8.4900, 'lng' => 124.6600],
-                ['name' => 'CarePoint - Lapasan', 'lat' => 8.4700, 'lng' => 124.6400],
-                ['name' => 'CarePoint - Carmen', 'lat' => 8.4800, 'lng' => 124.6300],
+                ['name' => 'CarePoint - Bancasi', 'lat' => 8.9524, 'lng' => 125.5534],
+                ['name' => 'CarePoint - Libertad', 'lat' => 8.9324, 'lng' => 125.5334],
+                ['name' => 'CarePoint - Ampayon', 'lat' => 8.9424, 'lng' => 125.5234],
             ],
         ],
         [
@@ -60,9 +60,9 @@ final class DiscoveryDemoSeeder extends Seeder
             'email' => 'medilink-owner@pharmaspot.local',
             'staff_email' => 'medilink-staff@pharmaspot.local',
             'branches' => [
-                ['name' => 'MediLink - Center', 'lat' => 8.4825, 'lng' => 124.6385],
-                ['name' => 'MediLink - Bulua', 'lat' => 8.5104, 'lng' => 124.6156],
-                ['name' => 'MediLink - Kauswagan', 'lat' => 8.5125, 'lng' => 124.6060],
+                ['name' => 'MediLink - Center', 'lat' => 8.9449, 'lng' => 125.5319],
+                ['name' => 'MediLink - Doongan', 'lat' => 8.9728, 'lng' => 125.5090],
+                ['name' => 'MediLink - San Vicente', 'lat' => 8.9749, 'lng' => 125.4994],
             ],
         ],
     ];
@@ -129,7 +129,7 @@ final class DiscoveryDemoSeeder extends Seeder
                     name: $definition['name'],
                     owner: $owner,
                     declaredBusinessName: $definition['name'],
-                    declaredAddress: 'Cagayan de Oro, Misamis Oriental',
+                    declaredAddress: 'Butuan City, Agusan del Norte',
                     declaredPhone: '+639170000000',
                     declaredEmail: $definition['email'],
                     status: OrganizationStatus::Active,
@@ -237,13 +237,13 @@ final class DiscoveryDemoSeeder extends Seeder
             $organization,
             new CreateBranchData(
                 name: $name,
-                addressLine1: 'Demo Street',
-                cityMunicipality: 'Cagayan de Oro',
-                province: 'Misamis Oriental',
+                addressLine1: 'Montilla Boulevard',
+                cityMunicipality: 'Butuan City',
+                province: 'Agusan del Norte',
                 latitude: $latitude,
                 longitude: $longitude,
                 locationSource: LocationSource::PinAdjusted,
-                postalCode: '9000',
+                postalCode: '8600',
                 phone: '+639170000000',
                 status: BranchStatus::Active,
                 hours: [

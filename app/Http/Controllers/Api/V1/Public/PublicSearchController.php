@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Public;
 
 use App\Domain\Catalog\Support\MedicineNormalizer;
 use App\Domain\Discovery\Actions\SearchPublicListings;
+use App\Domain\Discovery\DTOs\PublicSearchResultData;
 use App\Domain\Discovery\DTOs\SearchPublicListingsData;
 use App\Domain\Discovery\Models\SearchEvent;
 use App\Http\Requests\PublicApi\PublicSearchRequest;
@@ -58,17 +59,30 @@ final class PublicSearchController
         $payload = Cache::remember(
             $cacheKey,
             now()->addSeconds((int) config('public.cache_ttl_seconds', 30)),
-            fn (): array => $search->handle(new SearchPublicListingsData(
-                query: (string) $validated['q'],
-                medicineId: $validated['medicine_id'] ?? null,
-                strength: $validated['strength'] ?? null,
-                dosageForm: $validated['dosage_form'] ?? null,
-                latitude: $latitude,
-                longitude: $longitude,
-                radiusKm: $radius,
-                page: $page,
-                perPage: $perPage,
-            )),
+            static function () use ($search, $validated, $latitude, $longitude, $radius, $page, $perPage): array {
+                $fresh = $search->handle(new SearchPublicListingsData(
+                    query: (string) $validated['q'],
+                    medicineId: $validated['medicine_id'] ?? null,
+                    strength: $validated['strength'] ?? null,
+                    dosageForm: $validated['dosage_form'] ?? null,
+                    latitude: $latitude,
+                    longitude: $longitude,
+                    radiusKm: $radius,
+                    page: $page,
+                    perPage: $perPage,
+                ));
+
+                // Cache plain arrays only: DTO objects cannot be unserialized when the
+                // cache store disallows serializable classes (see config/cache.php).
+                return [
+                    'medicine_id' => $fresh['medicine_id'],
+                    'total' => $fresh['total'],
+                    'results' => array_map(
+                        static fn (PublicSearchResultData $result): array => (new PublicSearchResultResource($result))->resolve(request()),
+                        $fresh['results'],
+                    ),
+                ];
+            },
         );
 
         // Analytics are best-effort: a failure must never break public search.
